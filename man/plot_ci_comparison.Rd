@@ -10,6 +10,7 @@ plot_ci_comparison(
   names = NULL,
   alpha = 0.05,
   m = length(estimates),
+  R = length(estimates),
   r = 1.3,
   ct = qnorm(0.975),
   methods = c("standard", "by_standard", "by_dp", "cond_standard", "cond_dp"),
@@ -32,7 +33,10 @@ plot_ci_comparison(
 
 \item{m}{Integer. Total number of parameters tested (for BY adjustment). Default length(estimates).}
 
-\item{r}{Numeric >= 1. Inflation factor for DP+ and MP methods. Default 1.3.}
+\item{R}{Integer. Total number of selected parameters for BY adjustment. Default length(estimates).
+Use this when plotting a subset of selected endpoints but BY adjustment should use total selected count.}
+
+\item{r}{Numeric >= 1. Inflation factor for DP and MP methods. Default 1.3.}
 
 \item{ct}{Numeric > 0. Selection threshold on Z-scale. Default qnorm(0.975).}
 

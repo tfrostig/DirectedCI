@@ -186,3 +186,144 @@ bounds_for_ci <- function(y, ct, alpha, lower_ci_bound = TRUE, bound_inflation_f
 invert_ars <- function(y, ars) {
   range(ars[ars[, 2] <= y & ars[, 3] >= y, 1])
 }
+
+#' Find AR bounds left of critical value (type 1)
+#'
+#' Computes acceptance region bounds by shifting the upper bound left relative
+#' to the shortest AR at a given theta, with inflation factor r.
+#'
+#' @param theta Numeric. Parameter value.
+#' @param r Numeric. Inflation factor (>= 1).
+#' @param ct Numeric. Critical value.
+#' @param alpha Numeric. Significance level.
+#'
+#' @return Numeric vector of length 2: c(lower_bound, upper_bound).
+#' @keywords internal
+l_1_finder_left_of_crit <- function(theta, r, ct, alpha) {
+  short_ar <- shortest_conditional_ar(theta, ct, alpha)
+  if (r == 1) {
+    return(range(short_ar$ar, na.rm = TRUE))
+  }
+  f <- function(u) {
+    cdf_tn_outer(u - 2 * ct - r * short_ar$length, theta, ct) +
+      1 - cdf_tn_outer(u, theta, ct) - alpha
+  }
+  upper_bound <- uniroot(f, c(ct, max(short_ar$ar, na.rm = TRUE)),
+                          tol = .Machine$double.eps)$root
+  lower_bound <- lb_finder(upper_bound, theta, ct, alpha)
+  c(lower_bound, upper_bound)
+}
+
+#' Find AR bounds right of critical value (type 1)
+#'
+#' Computes acceptance region bounds by shifting the lower bound right relative
+#' to the shortest AR at a given theta, with inflation factor r.
+#'
+#' @param theta Numeric. Parameter value.
+#' @param r Numeric. Inflation factor (>= 1).
+#' @param ct Numeric. Critical value.
+#' @param alpha Numeric. Significance level.
+#'
+#' @return Numeric vector of length 2: c(lower_bound, upper_bound).
+#' @keywords internal
+l_1_finder_right_of_crit <- function(theta, r, ct, alpha) {
+  short_ar <- shortest_conditional_ar(theta, ct, alpha)
+  if (r == 1) {
+    return(range(short_ar$ar, na.rm = TRUE))
+  }
+  f <- function(l) {
+    cdf_tn_outer(l, theta, ct) +
+      1 - cdf_tn_outer(l + 2 * ct + r * short_ar$length, theta, ct) - alpha
+  }
+  lower_bound <- uniroot(f, c(min(short_ar$ar, na.rm = TRUE), -ct))$root
+  upper_bound <- ub_finder(lower_bound, theta, ct, alpha)
+  c(lower_bound, upper_bound)
+}
+
+#' Find AR bounds right of critical value (type 2)
+#'
+#' Computes acceptance region bounds using the symmetric inflation approach
+#' right of the critical value.
+#'
+#' @param theta Numeric. Parameter value.
+#' @param r Numeric. Inflation factor (>= 1).
+#' @param ct Numeric. Critical value.
+#' @param alpha Numeric. Significance level.
+#'
+#' @return Numeric vector of length 2: c(lower_bound, upper_bound).
+#' @keywords internal
+l_2_finder_right_of_crit <- function(theta, r, ct, alpha) {
+  short_ar <- shortest_conditional_ar(theta, ct, alpha)
+  if (r == 1) {
+    ar <- range(short_ar$ar, na.rm = TRUE)
+  }
+  if (r > 1) {
+    f <- function(l) {
+      cdf_tn_outer(l, theta, ct) +
+        1 - cdf_tn_outer(l + r * short_ar$length, theta, ct) - alpha
+    }
+    lower_uniroot_interval <- NULL
+    upper_uniroot_interval <- quantile_tn_outer(1 - alpha / 2, theta, ct)
+    lq <- quantile_tn_outer(alpha / 2, theta, ct)
+    if (sign(f(ct)) != sign(f(upper_uniroot_interval))) {
+      lower_uniroot_interval <- c(lower_uniroot_interval, ct)
+    }
+    if (sign(f(lq)) != sign(f(upper_uniroot_interval))) {
+      lower_uniroot_interval <- c(lower_uniroot_interval, lq)
+    }
+    lower_uniroot_interval <- max(lower_uniroot_interval)
+    if (is.infinite(lower_uniroot_interval)) {
+      lower_bound <- optimize(function(x) abs(f(x)), c(-3, 3))$minimum
+    } else {
+      lower_bound <- uniroot(f, c(lower_uniroot_interval, upper_uniroot_interval),
+                              tol = .Machine$double.eps)$root
+    }
+    upper_bound <- ub_finder(lower_bound, theta, ct, alpha)
+    ar <- c(lower_bound, upper_bound)
+  }
+  return(ar)
+}
+
+#' Find AR bounds left of critical value (type 2)
+#'
+#' Computes acceptance region bounds using the symmetric inflation approach
+#' left of the critical value.
+#'
+#' @param theta Numeric. Parameter value.
+#' @param r Numeric. Inflation factor (>= 1).
+#' @param ct Numeric. Critical value.
+#' @param alpha Numeric. Significance level.
+#'
+#' @return Numeric vector of length 2: c(lower_bound, upper_bound).
+#' @keywords internal
+l_2_finder_left_of_crit <- function(theta, r, ct, alpha) {
+  short_ar <- shortest_conditional_ar(theta, ct, alpha)
+  if (r == 1) {
+    ar <- range(short_ar$ar, na.rm = TRUE)
+  }
+  if (r > 1) {
+    f <- function(u) {
+      cdf_tn_outer(u - r * short_ar$length, theta, ct) +
+        1 - cdf_tn_outer(u, theta, ct) - alpha
+    }
+    lower_uniroot_interval <- quantile_tn_outer(alpha / 2, theta, ct)
+    upper_uniroot_interval <- NULL
+    uq <- quantile_tn_outer(1 - alpha / 2, theta, ct)
+    if (sign(f(-ct)) != sign(f(lower_uniroot_interval))) {
+      upper_uniroot_interval <- c(upper_uniroot_interval, -ct)
+    }
+    if (sign(f(uq)) != sign(f(lower_uniroot_interval))) {
+      upper_uniroot_interval <- c(upper_uniroot_interval, uq)
+    }
+    upper_uniroot_interval <- min(upper_uniroot_interval)
+    if (is.infinite(upper_uniroot_interval)) {
+      upper_bound <- optimize(function(x) abs(f(x)), c(-3, 3))$minimum
+    } else {
+      upper_bound <- uniroot(f, c(lower_uniroot_interval, upper_uniroot_interval),
+                              tol = .Machine$double.eps)$root
+    }
+    lower_bound <- lb_finder(upper_bound, theta, ct, alpha)
+    ar <- c(lower_bound, upper_bound)
+  }
+  return(ar)
+}

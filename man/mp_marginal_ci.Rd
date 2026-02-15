@@ -4,7 +4,7 @@
 \alias{mp_marginal_ci}
 \title{Modified Pratt Marginal Confidence Interval}
 \usage{
-mp_marginal_ci(y, r = 1.3, alpha = 0.05)
+mp_marginal_ci(y, r = 1.3, alpha = 0.05, epsilon = 0)
 }
 \arguments{
 \item{y}{Numeric. Observed test statistic (on Z-scale).}
@@ -12,13 +12,16 @@ mp_marginal_ci(y, r = 1.3, alpha = 0.05)
 \item{r}{Numeric >= 1. Inflation factor. Default 1.3.}
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
+
+\item{epsilon}{Numeric. Small value for open intervals at 0. Default 0.}
 }
 \value{
 Numeric vector of length 2: c(lower, upper).
 }
 \description{
 Computes the Modified Pratt confidence interval for a normal mean.
-Prefers positive direction by default.
+Prefers positive direction by default. The CI truncates at 0 for
+certain y values to give more power to determine the sign.
 }
 \examples{
 mp_marginal_ci(y = 1.5, r = 1.3, alpha = 0.05)
