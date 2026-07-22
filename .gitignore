@@ -23,3 +23,4 @@ papers/*.pdf
 
 # Context
 figures_for_paper/
+.positai

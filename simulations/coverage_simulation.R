@@ -295,7 +295,7 @@ plot_coverage <- function(results, alpha = 0.05) {
 
 # Parameters
 theta_seq <- seq(-3, 3, by = 0.5)
-K <- 1000  # Number of simulations per theta
+K <- 5000  # Number of simulations per theta
 alpha <- 0.05
 r_marginal <- 1.5      # Relative length for marginal DP (must be >= 1)
 r_conditional <- 1.3   # Inflation factor for conditional

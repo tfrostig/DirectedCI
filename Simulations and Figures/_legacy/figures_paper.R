@@ -1,9 +1,21 @@
-devtools::load_all('..')
+library(DirectedCI)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(glue)
 library(cowplot)
+
+pdf_one_sided_tn <- getFromNamespace("pdf_one_sided_tn", "DirectedCI")
+find_shortest_onesided_ci <- getFromNamespace("find_shortest_onesided_ci", "DirectedCI")
+theta_1_finder <- getFromNamespace("theta_1_finder", "DirectedCI")
+find_tilde_1 <- getFromNamespace("find_tilde_1", "DirectedCI")
+l_1_finder_left_of_crit <- getFromNamespace("l_1_finder_left_of_crit", "DirectedCI")
+l_1_finder_right_of_crit <- getFromNamespace("l_1_finder_right_of_crit", "DirectedCI")
+l_2_finder_left_of_crit <- getFromNamespace("l_2_finder_left_of_crit", "DirectedCI")
+l_2_finder_right_of_crit <- getFromNamespace("l_2_finder_right_of_crit", "DirectedCI")
+cdf_tn_outer <- getFromNamespace("cdf_tn_outer", "DirectedCI")
+
+update_geom_defaults("line", list(na.rm = TRUE))
 
 # Helper: combine plots side-by-side with shared legend at bottom
 combine_plots <- function(p1, p2, labels = c("A", "B"), nrow_plots = 1,
@@ -31,14 +43,14 @@ combine_plots <- function(p1, p2, labels = c("A", "B"), nrow_plots = 1,
 
 # Theme and settings -------------------------------------------------------
 
-theme_paper <- function(base_size = 16) {
+theme_paper <- function(base_size = 18) {
   theme_minimal(base_size = base_size) +
     theme(
-      axis.title      = element_text(size = 18),
-      axis.text        = element_text(size = 16),
-      strip.text       = element_text(size = 16),
-      legend.text      = element_text(size = 16),
-      legend.key.size  = unit(1.5, "cm"),
+      axis.title      = element_text(size = 22),
+      axis.text        = element_text(size = 18),
+      strip.text       = element_text(size = 18),
+      legend.text      = element_text(size = 18),
+      legend.key.size  = unit(2, "cm"),
       legend.position  = "bottom",
       legend.direction = "horizontal",
       legend.title     = element_blank()
@@ -76,33 +88,7 @@ generate_ci <- function(ys, type = 'none', ci_func, ...) {
 
 
 generate_ci_parallel <- function(ys, type = 'none', ci_func, ...) {
-  require(parallel)
-  numCores = detectCores()
-  ys_split <- split(ys, cut(seq_along(ys), numCores, labels = FALSE))
-
-  compute_ci <- function(y_values) {
-    cis <- NULL
-    for (y in y_values) {
-      res <- ci_func(y, ...)
-      cis <- rbind(cis, res)
-    }
-    cis
-  }
-
-  cl <- makeCluster(numCores - 3)
-  envir <- environment(compute_ci)
-  parallel::clusterExport(cl, varlist = ls(envir), envir = envir)
-
-  results <- parLapply(cl, ys_split, compute_ci)
-  stopCluster(cl)
-
-  combined_results <- do.call(rbind, results)
-
-  cis <- data.frame('y'     = ys,
-                    'lower' = combined_results[,1],
-                    'upper' = combined_results[,2],
-                    'type'  = rep(type, length(ys)))
-  return(cis)
+  generate_ci(ys, type = type, ci_func = ci_func, ...)
 }
 
 # settings
@@ -111,7 +97,11 @@ ct        <- qnorm(1 - alpha / 2)
 color_vec <- c('Unadjusted' = '#d7191c', 'One-Sided' = '#000000',
                'dp+' = '#2b83ba', 'BY' = '#984EA3',
                'MP' = '#abdda4',
-               'Conditional One-Sided' = 'black', 'FCR' = 'grey')
+               'Conditional One-Sided' = 'black', 'FCR' = 'grey',
+               'BY05-Adjusted standard' = '#d7191c',
+               'BY dp+' = '#2b83ba',
+               'Conditional dp+' = '#2b83ba',
+               'Conditional standard' = '#d7191c')
 linetype_vec <- c('Unadjusted' = 'b', 'One-Sided' = 'a',
                   'dp+' = 'c', 'BY' = 'd',
                   'MP' = 'f', 'Conditional One-Sided' = 'g')
@@ -159,7 +149,7 @@ cis_marginal_plot <- ggplot(cis_marginal,
   ylab(expression(theta)) +
   scale_color_manual(name = '', values = color_vec) +
   theme_paper() +
-  xlim(c(-7, 7))
+  coord_cartesian(xlim = c(-7, 7))
 
 
 fig1 <- combine_plots(ars_marginal_plot, cis_marginal_plot, labels = c('A', 'B'))
@@ -232,18 +222,17 @@ ars_marginal_plot <- ggplot(ar_mp,
   # cut segments
   geom_segment(aes(x = -1.191, xend = cut2, y = -0.35, yend = -0.35),
                linetype = 'solid', col = '#2b83ba',
-               size = 1.25) +
+               linewidth = 1.25) +
   geom_segment(aes(x = cut2, xend = cut1, y = -0.35, yend = -0.35),
                linetype = 'solid', col = '#2b83ba',
-               size = 0.5) +
+               linewidth = 0.5) +
   geom_segment(aes(x = cut1, xend = 0.491, y = -0.35, yend = -0.35),
                linetype = 'solid', col = '#2b83ba',
-               size = 1.25) +
+               linewidth = 1.25) +
 
 
   xlab(expression(theta)) +
   ylab("Y") +
-  labs(col = "", linetype = "") +
   scale_color_manual(name = '', values = color_vec) +
   scale_linetype_discrete(name = '',
                           labels = linetype_vec) +
@@ -280,12 +269,11 @@ density_plots <- density_plots %>% mutate(Theta = as.factor(theta))
 
 dens_plots <- ggplot(density_plots,
                      aes(y = density, x = y, linetype = Theta, fill = Theta)) +
-  geom_line(size=1.05) +
-  labs(col = "", linetype = "") +
+  geom_line(linewidth = 1.05) +
   ylab('Density') +
   xlab('Y') +
   theme_paper() +
-  xlim(c(1.97, 5.5))
+  coord_cartesian(xlim = c(1.97, 5.5))
 
 
 cis_one_side <- generate_ci(ys[ys > 1.96], type = 'Conditional One-Sided',
@@ -303,12 +291,10 @@ cis_plot <- ggplot(cis ,
   geom_line(aes(y = upper), linewidth=0.75) +
   xlab("Y") +
   ylab(expression(theta)) +
-  labs(col = "", linetype = "") +
   scale_color_manual(name = '', values = color_vec) +
   scale_linetype_manual(name = '', values = linetype_vec) +
   guides(linetype = 'none') +
-  xlim(c(1.96, 5)) +
-  ylim(c(-4, 8)) +
+  coord_cartesian(xlim = c(1.96, 5), ylim = c(-4, 8)) +
   theme_paper()
 
 
@@ -332,7 +318,6 @@ plot_ar <- function(ar_df, r_l, r_u) {
     xlab("Mus") +
     ylab("Acceptance Region") +
     scale_color_manual(name = '', values = color_vec) +
-    labs(col = "", linetype = "") +
     guides(linetype = 'none') +
     theme_paper()
 }
@@ -507,16 +492,14 @@ ar_plot_combined <-
   geom_line(data = all_ars %>% filter(setting == 'Marginal'), aes(y = upper),
             linewidth=1) +
   scale_color_manual(name = '', values = color_vec) +
-  labs(col = "", linetype = "") +
   guides(linetype = 'none') +
   theme_paper() +
   facet_grid(setting ~ .) +
-  xlim(c(-3, 3)) +
-  ylim(c(-7, 7)) +
+  coord_cartesian(xlim = c(-3, 3), ylim = c(-7, 7)) +
   ylab('Y') +
   theme(strip.text.y = element_blank()) +
   xlab(expression(theta)) +
-  theme(panel.border = element_rect(color = "grey", fill = NA, size = 1),
+  theme(panel.border = element_rect(color = "grey", fill = NA, linewidth = 1),
         strip.text = element_text(face = "bold"))
 
 ci_plot_combined <- plot_ci(
@@ -526,9 +509,8 @@ ci_plot_combined <- plot_ci(
            ct = 1.96)) +
   facet_grid(setting ~ .) +
   ylab(expression(theta)) +
-  xlim(c(-5, 5)) +
-  ylim(c(-10, 10)) +
-  theme(panel.border = element_rect(color = "grey", fill = NA, size = 1),
+  coord_cartesian(xlim = c(-5, 5), ylim = c(-10, 10)) +
+  theme(panel.border = element_rect(color = "grey", fill = NA, linewidth = 1),
         strip.text = element_text(face = "bold"))
 
 fig_all <- combine_plots(ar_plot_combined, ci_plot_combined,
@@ -788,7 +770,7 @@ sample_truncated_normal <- function(n, mu, b) {
   return(r)
 }
 
-n           <- 10
+n           <- 1000
 ct          <- 1.96
 mus_all     <-rep(seq(-4, 4, 0.05), n)
 x           <- mus_all + rnorm(length(mus_all))
@@ -809,17 +791,17 @@ closed_val_pp_neg <- c(-l_1_finder_right_of_crit(0, 1.3, ct, alpha)[2],
                        min(shortest_ar$ar, na.rm = TRUE))
 
 
-ci_srt <- generate_ci(ys, type='Unadjusted',
+ci_srt <- generate_ci_parallel(ys, type='Unadjusted',
                       function(y) shortest_conditional_ci(y, ct=ct, alpha=alpha))
 
-ci_cmp <- generate_ci(ys, type = 'MP',
+ci_cmp <- generate_ci_parallel(ys, type = 'MP',
                       function(y) mp_conditional_ci(y, ct=ct, r=1.3, alpha=alpha)) %>%
   mutate(upper = case_when(upper == 0 & !(y > closed_val_mp_neg[1] & y < closed_val_mp_neg[2]) ~ upper - eps,
                            TRUE ~ upper),
          lower = case_when(lower == 0 & !(y > closed_val_mp_pos[1] & y < closed_val_mp_pos[2]) ~ lower + eps,
                            TRUE ~  lower))
 
-ci_new <- generate_ci(ys, type = 'dp+',
+ci_new <- generate_ci_parallel(ys, type = 'dp+',
                       function(y) dp_conditional_ci(y, ct=ct, r=1.3, alpha=alpha)) %>%
   mutate(upper = case_when(upper == 0 & !(y > closed_val_pp_neg[1] & y < closed_val_pp_neg[2]) ~ upper - eps,
                            TRUE ~ upper),
@@ -845,14 +827,14 @@ closed_val_pp_neg <- c(-l_1_finder_right_of_crit(0, 1.3, ct, alpha)[2],
                        -qnorm(1 - alpha / 2))
 
 
-ci_mp  <- generate_ci(x, type = 'MP',
+ci_mp  <- generate_ci_parallel(x, type = 'MP',
                       function(mu) mp_marginal_ci(mu, r=1.3, alpha=alpha)) %>%
   mutate(upper = case_when(upper == 0 & !(y > closed_val_mp_neg[1] & y < closed_val_mp_neg[2]) ~ upper - eps,
                            TRUE ~ upper),
          lower = case_when(lower == 0 & !(y > closed_val_mp_pos[1] & y < closed_val_mp_pos[2]) ~ lower + eps,
                            TRUE ~  lower))
 
-ci_amp <- generate_ci(x, type = 'dp+',
+ci_amp <- generate_ci_parallel(x, type = 'dp+',
                       function(mu) dp_marginal_ci(mu, r_l=1.3, alpha=alpha)) %>%
   mutate(upper = case_when(upper == 0 & !(y > closed_val_pp_neg[1] & y < closed_val_pp_neg[2]) ~ upper - eps,
                            TRUE ~ upper),
@@ -860,7 +842,7 @@ ci_amp <- generate_ci(x, type = 'dp+',
                            TRUE ~ lower))
 
 
-ci_std <- generate_ci(x, type = 'Unadjusted',
+ci_std <- generate_ci_parallel(x, type = 'Unadjusted',
                       function(mu) c(mu + qnorm(alpha / 2), mu - qnorm(alpha / 2)))
 
 
@@ -936,37 +918,33 @@ summary_df_plot <- summary_df %>%
 
 # Figure 8 - Simulation summary -------------------------------------------
 
-plot_summary_sim <- function(df) {
-  df %>%
-    filter(name != 'Sign \n Determination \n (Excluding 0)') %>%
-    group_by(Mus, name, type, setting) %>%
-    summarise(value = mean(value))  %>%
-    mutate(setting = factor(setting,
-                            levels = c("Marginal", "Conditional"), ordered = TRUE)) %>%
-    ggplot(aes(y = value, x = Mus, color = type, group = type, linetype = type)) +
-    geom_line(size = 1) +
-    xlim(c(-4, 4)) +
-
-    facet_grid(name ~ ., scales = 'free') +
-    xlab(expression(theta)) +
-    ylab('') +
-    theme_paper() +
-    labs(col = "", linetype = "") +
-    scale_color_manual(name = '', values = color_vec)
-}
-
-p_marg <- plot_summary_sim(summary_df_plot %>%
-                             filter(setting == 'Marginal'))
-p_cond <- plot_summary_sim(summary_df_plot %>%
-                             filter(setting == 'Conditional')) +
-  theme(strip.text.y = element_blank())
-
-
-
-fig_sim <- combine_plots(p_marg, p_cond, labels = c('Marginal', 'Conditional'), nrow_plots = 2)
+fig_sim <- summary_df_plot %>%
+  filter(name != 'Sign \n Determination \n (Excluding 0)') %>%
+  group_by(Mus, name, type, setting) %>%
+  summarise(value = mean(value), .groups = "drop") %>%
+  mutate(
+    setting = factor(setting, levels = c("Marginal", "Conditional"), ordered = TRUE),
+    name = factor(
+      name,
+      levels = c(
+        'Probability of Sign \n Determination',
+        'Length',
+        'Minimal Effect \n Estimate'
+      ),
+      ordered = TRUE
+    )
+  ) %>%
+  ggplot(aes(y = value, x = Mus, color = type, group = type, linetype = type)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(xlim = c(-4, 4)) +
+  facet_wrap(vars(setting, name), nrow = 2, ncol = 3, scales = 'free_y') +
+  xlab(expression(theta)) +
+  ylab('') +
+  theme_paper() +
+  scale_color_manual(name = '', values = color_vec)
 
 
-ggsave('simulation_summary_result.pdf', fig_sim, height = 14, width = 7)
+ggsave('simulation_summary_result.pdf', fig_sim, height = 8, width = 16)
 
 
 
@@ -986,120 +964,32 @@ summary_df_plot %>%
              color = type,
              group = type,
              linetype = type)) +
-  geom_line(size = 1) +
+  geom_line(linewidth = 1) +
   facet_grid(name ~ setting + sign, scales = 'free') +
   xlab(expression(theta)) +
   ylab('') +
   theme_paper() +
-  labs(col = "", linetype = "") +
   scale_color_manual(name = '', values = color_vec)
 
 
 
-# Figure 9 - Comparing FCR and Conditional --------------------------------
-prop   <- c(1, 0.5, 0.25, 0.1, 0.05, 0.01)
-ys <- seq(-8, 8, 0.01)
+# Figure 9 - Comparing FCR and Conditional (Ribbon + Key Lines) -----------
+prop_grad <- seq(0.01, 1, length.out = 50)
+key_props <- c(0.05, 0.10, 0.25, 0.50, 1.00)
+ys <- seq(-6, 6, 0.01)
 ys <- ys[abs(ys) > 1.96]
 ct <- 1.96
-
-result <- list()
-i <- 0
-for (p in prop) {
-  print(p)
-  i <- i + 1
-  fcr_shortest <- generate_ci(ys, type = 'BY05-Adjusted standard',
-                              function(mu) dp_marginal_ci(mu, r_l=1, alpha = p * alpha)) %>%
-    mutate(Proportion = paste0(p * 100, '%'),
-           setting    = 'Standard')
-
-  fcr_pp       <- generate_ci(ys, type = 'BY dp+',
-                              function(mu) dp_marginal_ci(mu, r_l=1.3, alpha = p * alpha)) %>%
-    mutate(Proportion = paste0(p * 100, '%'),
-           setting    = 'Sign Preference')
-
-
-  result[[i]] <- bind_rows(fcr_pp, fcr_shortest)
-}
-
-ci_new_cond <- generate_ci(ys, type = 'Conditional dp+',
-                           function(y) dp_conditional_ci(y, ct=ct, r=1.3, alpha=alpha)) %>%
-  mutate(type = 'Conditional dp+',
-         Proportion = 'Conditional',
-         setting    = 'Sign Preference')
-
-ci_srt_cond <- generate_ci(ys, type = 'Conditional standard',
-                           function(y) shortest_conditional_ci(y, ct=ct, alpha=alpha)) %>%
-  mutate(type = 'Conditional standard',
-         Proportion = 'Conditional',
-         setting    = 'Standard')
-
-
-all_cis     <- bind_rows(result, ci_new_cond, ci_srt_cond) %>%
-  mutate(Proportion = as.factor(Proportion),
-         Comparison = case_when(
-           y > 0 ~ "Y > 0",
-           y < 0 ~ "Y < 0",
-           TRUE ~ "Y = 0"
-         ),
-         setting = factor(setting, levels = c('Sign Preference', 'Standard')))
-
-# Define color vector
-compare_color_vec <- c(
-  "BY dp+"  = "grey69",
-  "BY05-Adjusted Shortest"  = "grey",
-  "Conditional dp+" = "#2b83ba",
-  "Conditional standard" = "#d7191c"
-)
-
-plot_cis <- all_cis %>%
-  filter(y > 1.96 | y < -1.96)
-
-unique(plot_cis$type)
-
-ggplot(plot_cis,
-       aes(x = y, col = type, linetype = Proportion)) +
-  geom_line(aes(y = lower), linewidth = 1.1, alpha = 1) +
-  geom_line(aes(y = upper), linewidth = 1.1, alpha = 1) +
-  facet_grid(setting ~ Comparison,
-             scales = 'free') +
-  xlab("Y") +
-  ylab(expression(theta)) +
-  labs(col = "",
-       linetype = "") +
-  scale_color_manual(name = '',
-                     values = compare_color_vec) +
-  scale_linetype_manual(values = c(
-    "100%" = '2f',
-    "50%"  = '28',
-    "25%"  = '24',
-    "10%"  = '26',
-    "5%"   = '22',
-    "1%"   = '21',
-    "Conditional" = '66'
-  )) +
-  theme_paper() +
-  theme(legend.key.size = unit(0.5, "cm"))
-
-
-
-ggsave('comparing_fcr_and_conditional.pdf', height = 8, width = 10)
-
-
-# Figure 9b - Gradient variant of FCR vs Conditional ----------------------
-prop_grad <- seq(0.01, 1, length.out = 20)
-ys_grad   <- seq(-8, 8, 0.01)
-ys_grad   <- ys_grad[abs(ys_grad) > 1.96]
 
 result_grad <- list()
 i <- 0
 for (p in prop_grad) {
   i <- i + 1
-  fcr_shortest <- generate_ci(ys_grad, type = 'BY05-Adjusted standard',
+  fcr_shortest <- generate_ci(ys, type = 'BY05-Adjusted standard',
                               function(mu) dp_marginal_ci(mu, r_l=1, alpha = p * alpha)) %>%
     mutate(prop_num = p,
            setting  = 'Standard')
 
-  fcr_pp <- generate_ci(ys_grad, type = 'BY dp+',
+  fcr_pp <- generate_ci(ys, type = 'BY dp+',
                         function(mu) dp_marginal_ci(mu, r_l=1.3, alpha = p * alpha)) %>%
     mutate(prop_num = p,
            setting  = 'Sign Preference')
@@ -1107,19 +997,19 @@ for (p in prop_grad) {
   result_grad[[i]] <- bind_rows(fcr_pp, fcr_shortest)
 }
 
-ci_new_cond_grad <- generate_ci(ys_grad, type = 'Conditional dp+',
-                                function(y) dp_conditional_ci(y, ct=ct, r=1.3, alpha=alpha)) %>%
+ci_new_cond <- generate_ci(ys, type = 'Conditional dp+',
+                           function(y) dp_conditional_ci(y, ct=ct, r=1.3, alpha=alpha)) %>%
   mutate(type = 'Conditional dp+',
          prop_num = NA,
          setting  = 'Sign Preference')
 
-ci_srt_cond_grad <- generate_ci(ys_grad, type = 'Conditional standard',
-                                function(y) shortest_conditional_ci(y, ct=ct, alpha=alpha)) %>%
+ci_srt_cond <- generate_ci(ys, type = 'Conditional standard',
+                           function(y) shortest_conditional_ci(y, ct=ct, alpha=alpha)) %>%
   mutate(type = 'Conditional standard',
          prop_num = NA,
          setting  = 'Standard')
 
-all_cis_grad <- bind_rows(result_grad, ci_new_cond_grad, ci_srt_cond_grad) %>%
+all_cis_grad <- bind_rows(result_grad, ci_new_cond, ci_srt_cond) %>%
   mutate(Comparison = case_when(
            y > 0 ~ "Y > 0",
            y < 0 ~ "Y < 0",
@@ -1128,40 +1018,68 @@ all_cis_grad <- bind_rows(result_grad, ci_new_cond_grad, ci_srt_cond_grad) %>%
          setting = factor(setting, levels = c('Sign Preference', 'Standard')),
          is_conditional = !is.na(type) & grepl("Conditional", type))
 
-plot_cis_grad <- all_cis_grad %>%
+plot_cis <- all_cis_grad %>%
   filter(y > 1.96 | y < -1.96)
 
-# FCR lines: solid, alpha varies by proportion
-# Conditional lines: dashed, full opacity
+by_envelope <- plot_cis %>%
+  filter(!is_conditional) %>%
+  group_by(y, setting, Comparison) %>%
+  summarize(
+    lower_min = min(lower, na.rm = TRUE),
+    lower_max = max(lower, na.rm = TRUE),
+    upper_min = min(upper, na.rm = TRUE),
+    upper_max = max(upper, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+snap_to_nearest <- function(x, targets) targets[which.min(abs(x - targets))]
+key_prop_values <- sapply(key_props, function(kp) snap_to_nearest(kp, prop_grad))
+
+key_lines <- plot_cis %>%
+  filter(!is_conditional, prop_num %in% key_prop_values)
+
+cond_lines <- plot_cis %>% filter(is_conditional)
+
 ggplot() +
-  # FCR curves with alpha gradient
-  geom_line(data = plot_cis_grad %>% filter(!is_conditional),
+  geom_ribbon(data = by_envelope,
+              aes(x = y, ymin = lower_min, ymax = lower_max),
+              fill = "grey70", alpha = 0.3) +
+  geom_ribbon(data = by_envelope,
+              aes(x = y, ymin = upper_min, ymax = upper_max),
+              fill = "grey70", alpha = 0.3) +
+  geom_line(data = key_lines,
             aes(x = y, y = lower, group = interaction(type, prop_num),
-                col = type, alpha = prop_num),
-            linewidth = 0.8, linetype = "solid") +
-  geom_line(data = plot_cis_grad %>% filter(!is_conditional),
+                alpha = prop_num),
+            color = "grey30", linewidth = 0.7, linetype = "solid") +
+  geom_line(data = key_lines,
             aes(x = y, y = upper, group = interaction(type, prop_num),
-                col = type, alpha = prop_num),
-            linewidth = 0.8, linetype = "solid") +
-  # Conditional curves: dashed, full opacity
-  geom_line(data = plot_cis_grad %>% filter(is_conditional),
+                alpha = prop_num),
+            color = "grey30", linewidth = 0.7, linetype = "solid") +
+  geom_line(data = cond_lines,
             aes(x = y, y = lower, col = type),
             linewidth = 1.1, linetype = "dashed", alpha = 1) +
-  geom_line(data = plot_cis_grad %>% filter(is_conditional),
+  geom_line(data = cond_lines,
             aes(x = y, y = upper, col = type),
             linewidth = 1.1, linetype = "dashed", alpha = 1) +
   facet_grid(setting ~ Comparison, scales = 'free') +
+  coord_cartesian(xlim = c(-6, 6)) +
   xlab("Y") +
   ylab(expression(theta)) +
-  labs(col = "", alpha = "Proportion") +
-  scale_color_manual(name = '',
-                     values = compare_color_vec) +
-  scale_alpha_continuous(range = c(0.15, 1), breaks = c(0.01, 0.25, 0.5, 0.75, 1),
-                         labels = scales::percent) +
+  scale_color_manual(name = '', values = c(
+    "Conditional dp+" = "#2b83ba",
+    "Conditional standard" = "#d7191c"
+  )) +
+  scale_alpha_continuous(
+    name = "Selection\nProportion",
+    range = c(0.2, 1),
+    breaks = key_prop_values,
+    labels = scales::percent(key_props)
+  ) +
   theme_paper() +
-  theme(legend.key.size = unit(0.5, "cm"))
+  theme(legend.key.size = unit(0.5, "cm"),
+        legend.box = 'horizontal')
 
-ggsave('comparing_fcr_and_conditional_gradient.pdf', height = 8, width = 10)
+ggsave('comparing_fcr_and_conditional.pdf', height = 8, width = 12)
 
 
 # Figure 11 - SURPASS HR Forest Plot --------------------------------------

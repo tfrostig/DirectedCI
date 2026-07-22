@@ -33,14 +33,14 @@ library(tidyr)
 library(knitr)
 library(kableExtra)
 
-theme_paper <- function(base_size = 16) {
+theme_paper <- function(base_size = 18) {
   theme_minimal(base_size = base_size) +
     theme(
-      axis.title      = element_text(size = 18),
-      axis.text        = element_text(size = 16),
-      strip.text       = element_text(size = 16),
-      legend.text      = element_text(size = 16),
-      legend.key.size  = unit(1.5, "cm"),
+      axis.title      = element_text(size = 22),
+      axis.text        = element_text(size = 18),
+      strip.text       = element_text(size = 18),
+      legend.text      = element_text(size = 18),
+      legend.key.size  = unit(2, "cm"),
       legend.position  = "bottom",
       legend.direction = "horizontal",
       legend.title     = element_blank()
@@ -194,22 +194,22 @@ ci_long_fig3 <- plot_data %>%
   filter(!is.na(lower) & !is.na(upper)) %>%
   mutate(
     method_label = case_when(
-      method == "std" ~ "Unadjusted",
+      method == "std" ~ "Standard Unadjusted",
       method == "bonf" ~ "Bonferroni",
       method == "by_std" ~ "BY Unadjusted",
       method == "by_dp" ~ "BY DP-"
     ),
-    method_label = factor(method_label, levels = c("Unadjusted", "Bonferroni", "BY Unadjusted", "BY DP-"))
+    method_label = factor(method_label, levels = c("Standard Unadjusted", "Bonferroni", "BY Unadjusted", "BY DP-"))
   )
 
-method_colors_fig3 <- c("Unadjusted" = "#d7191c", "Bonferroni" = "gray50",
+method_colors_fig3 <- c("Standard Unadjusted" = "#d7191c", "Bonferroni" = "gray50",
                         "BY Unadjusted" = "#2b83ba", "BY DP-" = "#00CED1")
-method_linetypes <- c("Unadjusted" = "solid", "Bonferroni" = "dotdash",
+method_linetypes <- c("Standard Unadjusted" = "solid", "Bonferroni" = "dotdash",
                       "BY Unadjusted" = "solid", "BY DP-" = "solid")
 
 ci_long_fig3 <- ci_long_fig3 %>%
   mutate(x_offset = case_when(
-    method_label == "Unadjusted" ~ -0.25,
+    method_label == "Standard Unadjusted" ~ -0.25,
     method_label == "Bonferroni" ~ -0.08,
     method_label == "BY Unadjusted" ~ 0.08,
     method_label == "BY DP-" ~ 0.25
@@ -222,7 +222,7 @@ endpoint_names <- plot_data %>% select(rank, name) %>% distinct()
 p1 <- ggplot(ci_long_fig3, aes(x = rank_adj, color = method_label, linetype = method_label)) +
   geom_hline(yintercept = 1, linetype = "dashed", color = "gray50", linewidth = 0.5) +
   geom_segment(aes(xend = rank_adj, y = lower, yend = upper), linewidth = 0.9) +
-  geom_point(data = filter(ci_long_fig3, method_label == "Unadjusted"),
+  geom_point(data = filter(ci_long_fig3, method_label == "Standard Unadjusted"),
              aes(y = y), color = "#d7191c", shape = 15, size = 3) +
   scale_color_manual(values = method_colors_fig3, name = "CI Method") +
   scale_linetype_manual(values = method_linetypes, name = "CI Method") +
@@ -265,14 +265,14 @@ ci_long <- selected_data %>%
   pivot_wider(names_from = bound, values_from = value) %>%
   mutate(
     method_label = case_when(
-      method == "std" ~ "Unadjusted",
+      method == "std" ~ "Standard Unadjusted",
       method == "by_dp" ~ "BY DP-",
       method == "cond_dp" ~ "Conditional DP-"
     ),
-    method_label = factor(method_label, levels = c("Unadjusted", "BY DP-", "Conditional DP-"))
+    method_label = factor(method_label, levels = c("Standard Unadjusted", "BY DP-", "Conditional DP-"))
   )
 
-method_colors <- c("Unadjusted" = "#d7191c", "BY DP-" = "#00CED1", "Conditional DP-" = "#000000")
+method_colors <- c("Standard Unadjusted" = "#d7191c", "BY DP-" = "#00CED1", "Conditional DP-" = "#000000")
 
 # Merge endpoint names for y-axis
 ci_long <- ci_long %>%
