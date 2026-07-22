@@ -11,7 +11,8 @@ direction_preferring_conditional_ci(
   r = 1.3,
   alpha = 0.05,
   direction = c("positive", "negative"),
-  mean = 0
+  mean = 0,
+  details = FALSE
 )
 }
 \arguments{
@@ -28,9 +29,11 @@ direction_preferring_conditional_ci(
 \item{direction}{Character. Either "positive" or "negative". Default "positive".}
 
 \item{mean}{Numeric. Mean of the estimator (for centering). Default 0.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper) on original scale.
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 User-friendly functions that handle standardization and

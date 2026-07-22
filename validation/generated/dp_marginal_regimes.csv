@@ -1,0 +1,8 @@
+"order","lower_condition","upper_condition","lower_formula","upper_formula","lower_closed","upper_closed"
+1,"-Inf","c0","Y-z","Y+z",TRUE,TRUE
+2,"c0","c1","Y-z","Y-q(epsilon)",TRUE,TRUE
+3,"c1","c2","Y-z","0",TRUE,TRUE
+4,"c2","0","Y-z","Y+z",TRUE,TRUE
+5,"0_closed","c3","Y-q(1-alpha+epsilon)","Y+z",TRUE,TRUE
+6,"c3","c4","0","Y+z",FALSE,TRUE
+7,"c4","Inf","Y-z","Y+z",TRUE,TRUE

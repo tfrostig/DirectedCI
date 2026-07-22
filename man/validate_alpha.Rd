@@ -8,16 +8,6 @@ validate_alpha(alpha)
 }
 \arguments{
 \item{alpha}{Significance level}
-
-\item{y}{Observed statistic (for CI functions)}
-
-\item{theta}{Parameter value (for AR functions)}
-
-\item{r}{Inflation/relative length parameter}
-
-\item{sd}{Standard deviation (for user wrappers)}
-
-\item{direction}{Direction preference}
 }
 \value{
 NULL (invisibly). Stops with error if validation fails

@@ -6,7 +6,7 @@
 if (!exists("FIGURE_MODE")) FIGURE_MODE <- "slow"
 
 suppressMessages({
-  devtools::load_all("../..")
+  library(DirectedCI)
   library(dplyr)
 })
 source("../_shared/generate.R")

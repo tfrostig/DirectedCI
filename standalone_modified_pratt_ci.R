@@ -19,6 +19,18 @@
 #
 # =============================================================================
 
+reference_root <- function(fun, interval, which = "first") {
+  grid <- seq(interval[1], interval[2], length.out = 1001)
+  values <- vapply(grid, fun, numeric(1))
+  exact <- which(abs(values) <= 1e-12)
+  changes <- which(head(values, -1) * tail(values, -1) < 0)
+  roots <- c(grid[exact], vapply(changes, function(i) {
+    uniroot(fun, grid[c(i, i + 1)], tol = 1e-12)$root
+  }, numeric(1)))
+  roots <- sort(unique(round(roots, 12)))
+  if (!length(roots)) stop("Standalone reference could not bracket a root.")
+  if (which == "first") roots[1] else tail(roots, 1)
+}
 
 # -----------------------------------------------------------------------------
 # Helper Function: Conditional Shortest Acceptance Region
@@ -35,10 +47,10 @@ Shortest.AR <- function(theta, ct, alpha) {
 
   # Compute critical theta values
   f <- function(theta) (pnorm(ct + theta) - pnorm(ct - theta)) - (1 - alpha) * Q(theta)
-  theta1 <- uniroot(f, c(0, ct + qnorm(1 - alpha)))$root
+  theta1 <- uniroot(f, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
 
   f <- function(theta) 2 * pnorm(theta - ct) - 1 - (1 - alpha) * Q(theta)
-  theta2 <- uniroot(f, c(theta1, ct + qnorm(1 - alpha/2)))$root
+  theta2 <- uniroot(f, c(theta1, ct + qnorm(1 - alpha/2)), tol = 1e-12)$root
 
   # Handle negative theta by symmetry
   is.neg <- 0
@@ -97,7 +109,7 @@ Shortest.AR <- function(theta, ct, alpha) {
 theta_1_finder <- function(ct, alpha) {
   Q <- function(theta) 1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
   f <- function(theta) (pnorm(ct + theta) - pnorm(ct - theta)) - (1 - alpha) * Q(theta)
-  return(uniroot(f, c(0, ct + qnorm(1 - alpha)))$root)
+  uniroot(f, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
 }
 
 
@@ -136,7 +148,7 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
     pnorm(ct + r * Shortest.AR(theta, ct, alpha)$l - theta) -
       pnorm(ct - theta) - (1 - alpha) * Q(theta)
   }
-  thetatilde1 <- uniroot(f, c(0, theta1))$root
+  thetatilde1 <- uniroot(f, c(0, theta1), tol = 1e-12)$root
 
   zalphahalf <- qnorm(1 - 0.5 * alpha * Q(0))
   lzero <- Shortest.AR(0, ct, alpha)$l
@@ -144,8 +156,8 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
   f <- function(x) {
     1 - pnorm(x) + 1 - pnorm(2 * ct + r * lzero - x) - 2 * alpha * (1 - pnorm(ct))
   }
-  xtilde1 <- uniroot(f, c(ct, zalphahalf))$root
-  xtilde2 <- uniroot(f, c(zalphahalf, ct + r * 2 * qnorm(1 - alpha/2)))$root
+  xtilde1 <- uniroot(f, c(ct, zalphahalf), tol = 1e-12)$root
+  xtilde2 <- uniroot(f, c(zalphahalf, ct + r * 2 * qnorm(1 - alpha/2)), tol = 1e-12)$root
 
   ltilde1 <- Shortest.AR(thetatilde1, ct, alpha)$l
 
@@ -161,7 +173,7 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
         1 - pnorm(theta - x + 2 * ct + r * Shortest.AR(theta, ct, alpha)$l) -
         alpha * Q(theta)
     }
-    lower <- uniroot(f, c(-thetatilde1 - 1e-3, 0))$root
+    lower <- reference_root(f, c(-thetatilde1 - 1e-2, 0), "last")
   }
 
   if (xtilde1 <= x && x < zalphahalf) {
@@ -178,7 +190,7 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
         1 - pnorm(theta - x + 2 * ct + r * Shortest.AR(theta, ct, alpha)$l) -
         alpha * Q(theta)
     }
-    lower <- uniroot(f, c(0, thetatilde1))$root
+    lower <- uniroot(f, c(0, thetatilde1), tol = 1e-12)$root
   }
 
   if (x >= ct + r * ltilde1) {
@@ -188,7 +200,7 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
         (1 - alpha) * Q(theta)
     }
     m <- optimize(f, c(thetatilde1, x), maximum = TRUE)$maximum
-    lower <- uniroot(f, c(thetatilde1, m))$root
+    lower <- uniroot(f, c(thetatilde1, m), tol = 1e-12)$root
   }
 
   # Obtain upper bound of CI
@@ -197,7 +209,7 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
       pnorm(x - theta) - (1 - alpha) * Q(theta)
   }
   m <- optimize(f, c(x, x + r * 2 * qnorm(1 - alpha/2)), maximum = TRUE)$maximum
-  upper <- uniroot(f, c(0, m))$root
+  upper <- uniroot(f, c(0, m), tol = 1e-12)$root
 
   CI <- c(lower = lower, upper = upper)
 

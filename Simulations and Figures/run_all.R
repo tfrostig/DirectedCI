@@ -88,3 +88,16 @@ cat(sprintf("\nTotal: %.1f s (%d ok, %d fail)\n",
             sum(results$elapsed_s),
             sum(results$status == "ok"),
             sum(results$status == "fail")))
+
+manifest_dir <- file.path(orig_wd, "validation", "generated")
+dir.create(manifest_dir, recursive = TRUE, showWarnings = FALSE)
+result_file <- if (STAGE == "all") {
+  "reproduction_results.csv"
+} else {
+  paste0("reproduction_results_", STAGE, ".csv")
+}
+write.csv(results, file.path(manifest_dir, result_file),
+          row.names = FALSE)
+if (any(results$status == "fail")) {
+  stop("One or more canonical reproduction scripts failed.")
+}

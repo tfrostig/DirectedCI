@@ -27,57 +27,53 @@
 #'
 #' @export
 shortest_conditional_ar <- function(theta, ct = qnorm(0.975), alpha = 0.05) {
-  Q <- function(th) 1 - pnorm(ct + th) + 1 - pnorm(ct - th)
+  validate_theta(theta)
+  validate_ct(ct)
+  validate_alpha(alpha)
+  spec <- shortest_conditional_spec(ct, alpha)
+  ar <- shortest_conditional_positive_ar(abs(theta), spec)
+  if (theta < 0) ar <- c(-ar[4], -ar[3], -ar[2], -ar[1])
+  list(ar = ar, length = calculate_ar_length(ar))
+}
 
-  # Compute regime boundaries
-  f1 <- function(th) (pnorm(ct + th) - pnorm(ct - th)) - (1 - alpha) * Q(th)
-  theta1 <- uniroot(f1, c(0, ct + qnorm(1 - alpha)))$root
+conditional_selection_probability <- function(theta, ct) {
+  1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
+}
 
-  f2 <- function(th) 2 * pnorm(th - ct) - 1 - (1 - alpha) * Q(th)
-  theta2 <- uniroot(f2, c(theta1, ct + qnorm(1 - alpha / 2)))$root
+shortest_conditional_spec <- function(ct, alpha) {
+  cached_spec("shortest_ar", cache_key(ct, alpha), function() {
+    build_shortest_conditional_spec(ct, alpha)
+  })
+}
 
-  # Handle negative theta via symmetry
-  is_neg <- theta < 0
-  theta_abs <- abs(theta)
-
-  if (theta_abs == 0) {
-    ll <- -qnorm(1 - alpha / 2 * Q(0))
-    ul <- -ct
-    lr <- ct
-    ur <- qnorm(1 - alpha / 2 * Q(0))
-  } else if (theta_abs < theta1) {
-    ll <- theta_abs - qnorm(1 - alpha / 2 * Q(theta_abs))
-    ul <- -ct
-    lr <- ct
-    ur <- theta_abs + qnorm(1 - alpha / 2 * Q(theta_abs))
-  } else if (theta_abs < theta2) {
-    ll <- NA_real_
-    ul <- NA_real_
-    lr <- ct
-    ur <- theta_abs + qnorm(pnorm(ct - theta_abs) + (1 - alpha) * Q(theta_abs))
-  } else {
-    # theta_abs >= theta2
-    ll <- NA_real_
-    ul <- NA_real_
-    lr <- theta_abs - qnorm(0.5 * (1 + (1 - alpha) * Q(theta_abs)))
-    ur <- theta_abs + qnorm(0.5 * (1 + (1 - alpha) * Q(theta_abs)))
+build_shortest_conditional_spec <- function(ct, alpha) {
+  Q <- function(theta) conditional_selection_probability(theta, ct)
+  f1 <- function(theta) {
+    pnorm(ct + theta) - pnorm(ct - theta) - (1 - alpha) * Q(theta)
   }
+  theta1 <- uniroot(f1, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
+  f2 <- function(theta) 2 * pnorm(theta - ct) - 1 - (1 - alpha) * Q(theta)
+  theta2 <- uniroot(f2, c(theta1, ct + qnorm(1 - alpha / 2)), tol = 1e-12)$root
+  list(ct = ct, alpha = alpha, Q = Q, theta1 = theta1, theta2 = theta2)
+}
 
-  # Calculate length
-  len <- 0
-  if (!is.na(ll) && !is.na(ul)) len <- len + (ul - ll)
-  if (!is.na(lr) && !is.na(ur)) len <- len + (ur - lr)
-
-  # Apply reflection for negative theta
-  if (is_neg) {
-    ar <- c(-ur, -lr, -ul, -ll)
-    # Handle NAs properly
-    if (is.na(ll)) ar <- c(ar[1], ar[2], NA_real_, NA_real_)
-  } else {
-    ar <- c(ll, ul, lr, ur)
-  }
-
-  list(ar = ar, length = len)
+shortest_conditional_positive_ar <- function(theta, spec) {
+  with(spec, {
+    if (theta == 0) {
+      quantile <- qnorm(1 - alpha / 2 * Q(0))
+      return(c(-quantile, -ct, ct, quantile))
+    }
+    if (theta < theta1) {
+      quantile <- qnorm(1 - alpha / 2 * Q(theta))
+      return(c(theta - quantile, -ct, ct, theta + quantile))
+    }
+    if (theta < theta2) {
+      upper <- theta + qnorm(pnorm(ct - theta) + (1 - alpha) * Q(theta))
+      return(c(NA_real_, NA_real_, ct, upper))
+    }
+    quantile <- qnorm(0.5 * (1 + (1 - alpha) * Q(theta)))
+    c(NA_real_, NA_real_, theta - quantile, theta + quantile)
+  })
 }
 
 #' @rdname shortest_conditional_ar
@@ -93,102 +89,95 @@ Shortest.AR <- shortest_conditional_ar
 #' @param ct Numeric > 0. Critical value. Default qnorm(0.975).
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #'
-#' @return Numeric vector of length 2: c(lower, upper).
+#' @param details Logical. Return endpoint topology when `TRUE`.
+#'
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @examples
 #' shortest_conditional_ci(y = 2.5, ct = qnorm(0.975), alpha = 0.05)
 #'
 #' @export
-shortest_conditional_ci <- function(y, ct = qnorm(0.975), alpha = 0.05) {
-  stopifnot(length(y) == 1, length(ct) == 1, length(alpha) == 1)
-  stopifnot(is.finite(y), is.finite(ct), is.finite(alpha))
-  stopifnot(alpha > 0, alpha < 1)
+shortest_conditional_ci <- function(y, ct = qnorm(0.975), alpha = 0.05,
+                                    details = FALSE) {
+  validate_conditional_ci_input(y, ct)
+  validate_alpha(alpha)
+  validate_details(details)
+  format_ci_output(shortest_conditional_ci_details(y, ct, alpha), details)
+}
 
-  Q <- function(theta) 2 - pnorm(ct + theta) - pnorm(ct - theta)
+shortest_conditional_ci_details <- function(y, ct, alpha) {
+  spec <- shortest_conditional_ci_spec(ct, alpha)
+  lower <- shortest_conditional_lower(abs(y), spec)
+  upper <- shortest_conditional_upper(abs(y), spec)
+  ci <- new_ci_details(lower, upper)
+  if (y < 0) reflect_ci_details(ci) else ci
+}
 
-  # Robust uniroot with interval expansion
-  safe_uniroot <- function(fun, lower, upper, expand = 1.5, max_expand = 60, ...) {
-    fl <- fun(lower)
-    fu <- fun(upper)
-
-    k <- 0
-    while (is.finite(fl) && is.finite(fu) && fl * fu > 0 && k < max_expand) {
-      mid <- 0.5 * (lower + upper)
-      width <- (upper - lower) * expand
-      lower <- mid - 0.5 * width
-      upper <- mid + 0.5 * width
-      fl <- fun(lower)
-      fu <- fun(upper)
-      k <- k + 1
+safe_uniroot <- function(fun, lower, upper, max_expand = 60) {
+  values <- c(fun(lower), fun(upper))
+  for (i in seq_len(max_expand)) {
+    if (all(is.finite(values)) && prod(values) <= 0) {
+      return(uniroot(fun, c(lower, upper), tol = 1e-12)$root)
     }
+    midpoint <- (lower + upper) / 2
+    width <- (upper - lower) * 1.5
+    lower <- midpoint - width / 2
+    upper <- midpoint + width / 2
+    values <- c(fun(lower), fun(upper))
+  }
+  stop("safe_uniroot: failed to bracket a root.")
+}
 
-    if (!is.finite(fl) || !is.finite(fu) || fl * fu > 0) {
-      stop("safe_uniroot: failed to bracket a root.")
+shortest_conditional_ci_spec <- function(ct, alpha) {
+  cached_spec("shortest_ci", cache_key(ct, alpha), function() {
+    build_shortest_conditional_ci_spec(ct, alpha)
+  })
+}
+
+build_shortest_conditional_ci_spec <- function(ct, alpha) {
+  spec <- shortest_conditional_spec(ct, alpha)
+  with(spec, {
+    x1 <- theta1 + qnorm(pnorm(ct - theta1) + (1 - alpha) * Q(theta1))
+    x2 <- 2 * theta2 - ct
+    objective <- function(theta) {
+      argument <- pnorm(ct - theta) + (1 - alpha) * Q(theta)
+      argument <- pmin(pmax(argument, .Machine$double.eps), 1 - .Machine$double.eps)
+      denominator <- dnorm(qnorm(argument))
+      if (!is.finite(denominator) || denominator <= .Machine$double.eps) return(Inf)
+      1 + (-dnorm(ct - theta) +
+        (1 - alpha) * (-dnorm(ct + theta) + dnorm(ct - theta))) / denominator
     }
+    R <- safe_uniroot(objective, theta1, theta2)
+    c(spec, list(x1 = x1, x2 = x2, R = R))
+  })
+}
 
-    uniroot(fun, c(lower, upper), ...)$root
-  }
+shortest_conditional_lower <- function(y, spec) {
+  with(spec, {
+    if (y < x1) {
+      objective <- function(theta) 2 * (1 - pnorm(y - theta)) - alpha * Q(theta)
+      return(safe_uniroot(objective, -theta1 - 0.1, theta1))
+    }
+    if (y < x2) {
+      objective <- function(theta) pnorm(y - theta) - pnorm(ct - theta) - (1 - alpha) * Q(theta)
+      return(safe_uniroot(objective, R, theta2))
+    }
+    objective <- function(theta) 2 * pnorm(y - theta) - 1 - (1 - alpha) * Q(theta)
+    safe_uniroot(objective, theta2, y)
+  })
+}
 
-  # Compute regime boundaries
-  f1 <- function(theta) {
-    (pnorm(ct + theta) - pnorm(ct - theta)) - (1 - alpha) * Q(theta)
-  }
-  theta1 <- safe_uniroot(f1, 0, ct + qnorm(1 - alpha))
-
-  f2 <- function(theta) {
-    2 * pnorm(theta - ct) - 1 - (1 - alpha) * Q(theta)
-  }
-  theta2 <- safe_uniroot(f2, theta1, ct + qnorm(1 - alpha / 2))
-
-  x1 <- theta1 + qnorm(
-    pnorm(ct - theta1) +
-      (1 - alpha) * (1 - pnorm(ct + theta1) + 1 - pnorm(ct - theta1))
-  )
-  x2 <- 2 * theta2 - ct
-
-  fR <- function(theta) {
-    denom_arg <- pnorm(ct - theta) +
-      (1 - alpha) * (1 - pnorm(ct + theta) + 1 - pnorm(ct - theta))
-    denom_arg <- pmin(pmax(denom_arg, .Machine$double.eps), 1 - .Machine$double.eps)
-    denom <- dnorm(qnorm(denom_arg))
-    if (!is.finite(denom) || denom <= .Machine$double.eps) return(Inf)
-    1 + (-dnorm(ct - theta) + (1 - alpha) * (-dnorm(ct + theta) + dnorm(ct - theta))) / denom
-  }
-  R <- safe_uniroot(fR, theta1, theta2)
-
-  # Handle negative y via symmetry
-  is_neg <- y < 0
-  y_abs <- abs(y)
-
-  # Find lower bound
-  if (ct < y_abs && y_abs < x1) {
-    fl <- function(theta) 2 * (1 - pnorm(y_abs - theta)) - alpha * Q(theta)
-    lower <- safe_uniroot(fl, -theta1 - 0.1, theta1)
-  } else if (x1 <= y_abs && y_abs < x2) {
-    fl <- function(theta) pnorm(y_abs - theta) - pnorm(ct - theta) - (1 - alpha) * Q(theta)
-    lower <- safe_uniroot(fl, R, theta2)
-  } else if (y_abs >= x2) {
-    fl <- function(theta) 2 * pnorm(y_abs - theta) - 1 - (1 - alpha) * Q(theta)
-    lower <- safe_uniroot(fl, theta2, y_abs)
-  } else {
-    stop("y is not in any expected region; check that |y| > ct.")
-  }
-
-  # Find upper bound
-  fu <- function(theta) 2 * pnorm(theta - y_abs) - 1 - (1 - alpha) * Q(theta)
-  upper <- safe_uniroot(fu, theta2, y_abs + 2 * qnorm(1 - alpha / 2))
-
-  # Apply reflection for negative y
-  if (is_neg) {
-    c(-upper, -lower)
-  } else {
-    c(lower, upper)
-  }
+shortest_conditional_upper <- function(y, spec) {
+  with(spec, {
+    objective <- function(theta) 2 * pnorm(theta - y) - 1 - (1 - alpha) * Q(theta)
+    safe_uniroot(objective, theta2, y + 2 * qnorm(1 - alpha / 2))
+  })
 }
 
 #' @rdname shortest_conditional_ci
+#' @param x Numeric observed statistic on the Z scale.
 #' @export
 Shortest.CI <- function(x, ct, alpha) {
-  ci <- shortest_conditional_ci(x, ct, alpha)
-  list(lower = ci[1], upper = ci[2])
+  ci <- shortest_conditional_ci(x, ct, alpha, details = TRUE)
+  list(lower = ci$lower, upper = ci$upper)
 }

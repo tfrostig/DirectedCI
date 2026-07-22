@@ -10,7 +10,7 @@ Direction-Preferring Confidence Intervals for Normal Means
 - **Modified Pratt (MP)**: Alternative asymmetric CIs based on Pratt's approach
 - **Shortest**: Standard symmetric CIs (for comparison)
 
-These methods are based on acceptance region inversion and allow preferential inference in a specified direction while maintaining nominal coverage.
+These methods are based on acceptance-region inversion. The acceptance regions and their exact inversions have nominal coverage. For backward compatibility, the public two-bound DP functions return the convex hull when an exact inversion is disconnected; that hull has at least nominal coverage and can be conservative. Validation artifacts report both representations.
 
 ## Installation
 
@@ -123,13 +123,21 @@ For advanced users working on the standardized scale (Y ~ N(θ, 1)):
 
 ## Return Value
 
-All CI functions return a numeric vector of length 2: `c(lower, upper)` containing the lower and upper CI bounds.
+By default, CI functions return a numeric vector of length 2: `c(lower, upper)`. Pass `details = TRUE` to retain endpoint topology, the reference value, reference/zero inclusion, and the sign-determination state. An open endpoint at zero is represented numerically by exactly zero and distinguished by its closure flag.
 
 ```r
 ci <- direction_preferring_marginal_ci(y = 3, sd = 1, r = 1.5, direction = "positive")
 lower_bound <- ci[1]
 upper_bound <- ci[2]
+
+details <- dp_marginal_ci(y = 1.8, r_l = 1.3, details = TRUE)
+details[c("lower", "upper", "lower_closed", "upper_closed",
+          "zero_included", "sign_determination")]
 ```
+
+Inflation uses `r = L_asymmetric / L_standard >= 1`. Authoritative conversions are available through `epsilon_from_r_marginal()`, `r_from_epsilon_marginal()`, `epsilon_from_r_conditional()`, and `r_from_epsilon_conditional()`. They support vector inputs and the boundary mappings `r = 1` to `epsilon = alpha / 2` and `r = Inf` to `epsilon = 0`.
+
+All scalar inputs are validated. Conditional CI functions require finite `y` and `ct`, `ct > 0`, and `abs(y) > ct`; observations in the selection gap are rejected.
 
 ## Example: Meta-Analysis with Selection
 

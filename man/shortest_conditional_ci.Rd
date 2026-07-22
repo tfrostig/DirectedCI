@@ -5,7 +5,7 @@
 \alias{Shortest.CI}
 \title{Shortest Conditional Confidence Interval}
 \usage{
-shortest_conditional_ci(y, ct = qnorm(0.975), alpha = 0.05)
+shortest_conditional_ci(y, ct = qnorm(0.975), alpha = 0.05, details = FALSE)
 
 Shortest.CI(x, ct, alpha)
 }
@@ -15,9 +15,13 @@ Shortest.CI(x, ct, alpha)
 \item{ct}{Numeric > 0. Critical value. Default qnorm(0.975).}
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
+
+\item{x}{Numeric observed statistic on the Z scale.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper).
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the shortest confidence interval for a normal mean

@@ -3,6 +3,7 @@
 .RData
 .Ruserdata
 inst/doc
+*.Rcheck/
 
 # Generated files
 *.html

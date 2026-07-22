@@ -4,7 +4,7 @@
 \alias{dn_conditional_ci}
 \title{Direction Preferring Conditional CI (Negative Direction)}
 \usage{
-dn_conditional_ci(y, ct = qnorm(0.975), r = 1.3, alpha = 0.05)
+dn_conditional_ci(y, ct = qnorm(0.975), r = 1.3, alpha = 0.05, details = FALSE)
 }
 \arguments{
 \item{y}{Numeric. Observed test statistic (on Z-scale). Must satisfy |y| > ct.}
@@ -14,9 +14,11 @@ dn_conditional_ci(y, ct = qnorm(0.975), r = 1.3, alpha = 0.05)
 \item{r}{Numeric >= 1. Inflation factor. Default 1.3.}
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper).
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the direction-preferring CI for a normal mean conditional on

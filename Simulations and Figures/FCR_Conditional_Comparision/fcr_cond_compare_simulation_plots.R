@@ -7,7 +7,7 @@
 ##   fcr_cond_compare_combined_appendix_m50.pdf
 
 suppressMessages({
-  devtools::load_all("../..")
+  library(DirectedCI)
   library(dplyr); library(tidyr); library(ggplot2); library(ggh4x)
 })
 source("../_shared/colors.R")

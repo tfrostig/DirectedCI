@@ -5,14 +5,14 @@
 ## Output:
 ##   simulation_result.csv (consumed by fcr_cond_compare_simulation_plots.R)
 
-devtools::load_all("../..")
+library(DirectedCI)
 library(dplyr)
 library(tidyr)
 library(glue)
 
 
 # ── Globals ───────────────────────────────────────────────────────────────────
-n_iter <- 1000      # full reproduction
+n_iter <- if (exists("FIGURE_MODE") && FIGURE_MODE == "fast") 50 else 1000
 alpha  <- 0.05
 r_val  <- 1.3
 
@@ -158,9 +158,7 @@ params <- expand_grid(
 )
 
 
-# ── Main loop ────────────────────────────────────────────────────────────────
-res_list <- list()
-for (i in seq_len(nrow(params))) {
+run_parameter_cell <- function(i) {
   p_i    <- as.numeric(params[i, "p"])
   pi_1_i <- as.numeric(params[i, "pi_1"])
   snr_i  <- as.numeric(params[i, "snr"])
@@ -186,15 +184,15 @@ for (i in seq_len(nrow(params))) {
       ct    = ct_i
     )
 
-  res_list[[i]] <- cell
-
-  print(glue("{i}/{nrow(params)}"))
-
-  if (i %% 100 == 0) {
-    write.csv(bind_rows(res_list), glue("simulation_result_{i}.csv"), row.names = FALSE)
-  }
+  cell
 }
 
+RNGkind("L'Ecuyer-CMRG")
+set.seed(20260722)
+cores <- suppressWarnings(as.integer(Sys.getenv("DIRECTEDCI_CORES", "8")))
+if (is.na(cores) || cores < 1) cores <- 1L
+res_list <- parallel::mclapply(seq_len(nrow(params)), run_parameter_cell,
+  mc.cores = cores, mc.preschedule = TRUE, mc.set.seed = TRUE)
 full_result <- bind_rows(res_list)
 
 

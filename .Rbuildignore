@@ -4,3 +4,18 @@
 ^\.Rproj\.user$
 ^\.positai$
 ^\.claude$
+^\.agents$
+^\.codex$
+^\.DS_Store$
+^\.Rhistory$
+^Rplots\.pdf$
+^Screenshot.*\.png$
+^Simulations and Figures$
+^bug_investigation$
+^context$
+^figures_for_paper$
+^papers$
+^simulations$
+^standalone_.*\.R$
+^updated_figures_for_study$
+^validation$

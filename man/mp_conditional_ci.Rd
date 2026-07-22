@@ -4,7 +4,14 @@
 \alias{mp_conditional_ci}
 \title{Modified Pratt Conditional CI}
 \usage{
-mp_conditional_ci(y, ct = qnorm(0.975), r = 1.3, alpha = 0.05, epsilon = 0)
+mp_conditional_ci(
+  y,
+  ct = qnorm(0.975),
+  r = 1.3,
+  alpha = 0.05,
+  epsilon = 0,
+  details = FALSE
+)
 }
 \arguments{
 \item{y}{Numeric. Observed test statistic (on Z-scale). Must satisfy |y| > ct.}
@@ -15,10 +22,12 @@ mp_conditional_ci(y, ct = qnorm(0.975), r = 1.3, alpha = 0.05, epsilon = 0)
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
 
-\item{epsilon}{Numeric. Small value for open intervals at 0. Default 0.}
+\item{epsilon}{Deprecated numerical offset for open endpoints.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper).
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the Modified Pratt CI for a normal mean conditional on significance.

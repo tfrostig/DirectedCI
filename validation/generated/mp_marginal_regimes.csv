@@ -1,0 +1,5 @@
+"order","lower","upper","lower_closed","upper_closed"
+1,"0","z_short",TRUE,TRUE
+2,"z_short","z_alpha",TRUE,TRUE
+3,"z_alpha","z_long",FALSE,TRUE
+4,"z_long","Inf",TRUE,TRUE

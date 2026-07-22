@@ -4,7 +4,7 @@
 \alias{mp_marginal_ci}
 \title{Modified Pratt Marginal Confidence Interval}
 \usage{
-mp_marginal_ci(y, r = 1.3, alpha = 0.05, epsilon = 0)
+mp_marginal_ci(y, r = 1.3, alpha = 0.05, epsilon = 0, details = FALSE)
 }
 \arguments{
 \item{y}{Numeric. Observed test statistic (on Z-scale).}
@@ -13,10 +13,12 @@ mp_marginal_ci(y, r = 1.3, alpha = 0.05, epsilon = 0)
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
 
-\item{epsilon}{Numeric. Small value for open intervals at 0. Default 0.}
+\item{epsilon}{Deprecated numerical offset for open endpoints.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper).
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the Modified Pratt confidence interval for a normal mean.

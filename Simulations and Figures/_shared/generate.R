@@ -4,10 +4,7 @@
 #' Apply an AR (acceptance-region) function across a vector of mu values.
 #' Returns a tidy data frame with columns thetas, lower, upper, type.
 generate_ar <- function(mus, type = "none", ar_func, ...) {
-  ars <- NULL
-  for (mu in mus) {
-    ars <- rbind(ars, ar_func(mu, ...))
-  }
+  ars <- t(vapply(mus, function(mu) ar_func(mu, ...), numeric(2)))
   data.frame(
     thetas = mus,
     lower  = ars[, 1],
@@ -20,11 +17,19 @@ generate_ar <- function(mus, type = "none", ar_func, ...) {
 #' Apply a CI function across a vector of y values.
 #' Returns a tidy data frame with columns y, lower, upper, type.
 generate_ci <- function(ys, type = "none", ci_func, ...) {
-  cis <- NULL
-  for (y in ys) {
-    res <- tryCatch(ci_func(y, ...), error = function(e) c(NA_real_, NA_real_))
-    cis <- rbind(cis, res)
+  evaluate <- function(y) {
+    tryCatch(ci_func(y, ...), error = function(e) c(NA_real_, NA_real_))
   }
+  slow <- exists("FIGURE_MODE", inherits = TRUE) &&
+    identical(get("FIGURE_MODE", inherits = TRUE), "slow")
+  cores <- suppressWarnings(as.integer(Sys.getenv("DIRECTEDCI_CORES", "8")))
+  if (is.na(cores) || cores < 1) cores <- 1L
+  results <- if (slow && cores > 1) {
+    parallel::mclapply(ys, evaluate, mc.cores = cores, mc.preschedule = TRUE)
+  } else {
+    lapply(ys, evaluate)
+  }
+  cis <- do.call(rbind, results)
   data.frame(
     y     = ys,
     lower = cis[, 1],

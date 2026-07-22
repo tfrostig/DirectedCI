@@ -4,7 +4,7 @@
 \alias{dn_marginal_ci}
 \title{Direction Preferring Marginal Confidence Interval (Negative Direction)}
 \usage{
-dn_marginal_ci(y, r_l, alpha = 0.05)
+dn_marginal_ci(y, r_l, alpha = 0.05, details = FALSE)
 }
 \arguments{
 \item{y}{Numeric. Observed test statistic (on Z-scale).}
@@ -12,9 +12,11 @@ dn_marginal_ci(y, r_l, alpha = 0.05)
 \item{r_l}{Numeric >= 1. Inflation factor for acceptance region.}
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper).
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes a direction-preferring CI for a normal mean favoring negative values.

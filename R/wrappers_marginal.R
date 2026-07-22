@@ -13,8 +13,9 @@
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #' @param direction Character. Either "positive" or "negative". Default "positive".
 #' @param mean Numeric. Mean of the estimator (for centering). Default 0.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper) on original scale.
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @examples
 #' direction_preferring_marginal_ci(y = 3.0, sd = 1.5, r = 1.5, direction = "positive")
@@ -26,26 +27,22 @@ direction_preferring_marginal_ci <- function(y,
                                               r,
                                               alpha = 0.05,
                                               direction = c("positive", "negative"),
-                                              mean = 0) {
-  # Validation
+                                              mean = 0,
+                                              details = FALSE) {
   validate_y(y)
   validate_sd(sd)
   validate_r_marginal(r)
   validate_alpha(alpha)
+  validate_mean(mean)
+  validate_details(details)
   direction <- validate_direction(direction)
-
-  # Standardize to Z-scale
   z <- (y - mean) / sd
-
-  # Compute CI on Z-scale
   if (direction == "positive") {
-    ci_z <- dp_marginal_ci(y = z, r_l = r, alpha = alpha)
+    ci_z <- dp_marginal_ci(z, r, alpha, details = TRUE)
   } else {
-    ci_z <- dn_marginal_ci(y = z, r_l = r, alpha = alpha)
+    ci_z <- dn_marginal_ci(z, r, alpha, details = TRUE)
   }
-
-  # Transform back to original scale
-  mean + sd * ci_z
+  format_ci_output(transform_ci_details(ci_z, sd, mean), details)
 }
 
 #' Modified Pratt Marginal Confidence Interval
@@ -59,8 +56,9 @@ direction_preferring_marginal_ci <- function(y,
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #' @param direction Character. Either "positive" or "negative". Default "positive".
 #' @param mean Numeric. Mean of the estimator (for centering). Default 0.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper) on original scale.
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @examples
 #' modified_pratt_marginal_ci(y = 2.5, sd = 1.0, r = 1.3, direction = "positive")
@@ -71,28 +69,20 @@ modified_pratt_marginal_ci <- function(y,
                                         r = 1.3,
                                         alpha = 0.05,
                                         direction = c("positive", "negative"),
-                                        mean = 0) {
-  # Validation
+                                        mean = 0,
+                                        details = FALSE) {
   validate_y(y)
   validate_sd(sd)
-  validate_r_conditional(r)  # MP uses inflation factor >= 1
+  validate_r_marginal(r)
   validate_alpha(alpha)
+  validate_mean(mean)
+  validate_details(details)
   direction <- validate_direction(direction)
-
-  # Standardize to Z-scale
   z <- (y - mean) / sd
-
-  # Compute CI on Z-scale
-  if (direction == "positive") {
-    ci_z <- mp_marginal_ci(y = z, r = r, alpha = alpha)
-  } else {
-    # Use reflection for negative direction
-    ci_z_pos <- mp_marginal_ci(y = -z, r = r, alpha = alpha)
-    ci_z <- c(-ci_z_pos[2], -ci_z_pos[1])
-  }
-
-  # Transform back to original scale
-  mean + sd * ci_z
+  ci_z <- mp_marginal_ci(if (direction == "positive") z else -z,
+                         r, alpha, details = TRUE)
+  if (direction == "negative") ci_z <- reflect_ci_details(ci_z)
+  format_ci_output(transform_ci_details(ci_z, sd, mean), details)
 }
 
 #' Shortest Marginal Confidence Interval
@@ -104,11 +94,13 @@ modified_pratt_marginal_ci <- function(y,
 #' @param sd Numeric > 0. Standard deviation of the estimator.
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #' @param mean Numeric. Mean of the estimator (for centering). Default 0.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper) on original scale.
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @details
-#' The shortest CI is symmetric: y +/- z_{1-alpha/2} * sd.
+#' The shortest CI is symmetric with half-width
+#' \eqn{z_{1-\alpha/2}} times `sd`.
 #' No direction parameter is needed as it is symmetric.
 #'
 #' @examples
@@ -118,18 +110,14 @@ modified_pratt_marginal_ci <- function(y,
 shortest_marginal_ci_wrapper <- function(y,
                                           sd,
                                           alpha = 0.05,
-                                          mean = 0) {
-  # Validation
+                                          mean = 0,
+                                          details = FALSE) {
   validate_y(y)
   validate_sd(sd)
   validate_alpha(alpha)
-
-  # Standardize to Z-scale
+  validate_mean(mean)
+  validate_details(details)
   z <- (y - mean) / sd
-
-  # Compute CI on Z-scale
-  ci_z <- shortest_marginal_ci(y = z, alpha = alpha)
-
-  # Transform back to original scale
-  mean + sd * ci_z
+  ci_z <- shortest_marginal_ci(z, alpha, details = TRUE)
+  format_ci_output(transform_ci_details(ci_z, sd, mean), details)
 }

@@ -9,7 +9,8 @@ shortest_conditional_ci_wrapper(
   sd,
   ct = qnorm(0.975),
   alpha = 0.05,
-  mean = 0
+  mean = 0,
+  details = FALSE
 )
 }
 \arguments{
@@ -22,9 +23,11 @@ shortest_conditional_ci_wrapper(
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
 
 \item{mean}{Numeric. Mean of the estimator (for centering). Default 0.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper) on original scale.
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the shortest (symmetric) conditional confidence interval for an

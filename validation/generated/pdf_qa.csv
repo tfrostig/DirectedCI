@@ -1,0 +1,34 @@
+"file","pages","page_size","text_characters","suspicious_nonfinite"
+"Simulations and Figures/BY_vs_Conditional_Envelope/comparing_fcr_and_conditional.pdf",1,"864 x 504 pts",78,FALSE
+"Simulations and Figures/Explanatory/ar_ci_all.pdf",1,"864 x 576 pts",120,FALSE
+"Simulations and Figures/Explanatory/ar_comparison_dp_vs_quantile.pdf",1,"576 x 432 pts",61,FALSE
+"Simulations and Figures/Explanatory/determining_r_l.pdf",1,"864 x 360 pts",162,FALSE
+"Simulations and Figures/Explanatory/diff_comparison_dp_vs_quantile.pdf",1,"576 x 432 pts",92,FALSE
+"Simulations and Figures/Explanatory/equivariant_vs_non_equivariant.pdf",1,"432 x 360 pts",38,FALSE
+"Simulations and Figures/Explanatory/explained_ci.pdf",1,"432 x 288 pts",18,FALSE
+"Simulations and Figures/Explanatory/fcr_cond_compare_len_min_effect.pdf",1,"792 x 504 pts",153,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m20.pdf",1,"1008 x 720 pts",247,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m50.pdf",1,"1008 x 720 pts",246,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined.pdf",1,"1152 x 792 pts",248,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_error.pdf",1,"792 x 504 pts",139,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_power.pdf",1,"792 x 504 pts",189,FALSE
+"Simulations and Figures/Method_Comparison_Over_Theta/simulation_summary_result.pdf",1,"1152 x 576 pts",191,FALSE
+"Simulations and Figures/Real Examples/GWAS/gwas_example.pdf",1,"792 x 504 pts",245,FALSE
+"Simulations and Figures/Real Examples/Manson/manson_by_adjusted.pdf",1,"864 x 576 pts",415,FALSE
+"Simulations and Figures/Real Examples/Manson/manson_fcr_and_conditional.pdf",1,"792 x 432 pts",157,FALSE
+"Simulations and Figures/Real Examples/SURPASS/surpass_diff_forest.pdf",1,"864 x 432 pts",222,FALSE
+"Simulations and Figures/Real Examples/SURPASS/surpass_forest.pdf",1,"792 x 432 pts",126,FALSE
+"validation/generated/manuscript_assets/ar_ci_all.pdf",1,"864 x 576 pts",120,FALSE
+"validation/generated/manuscript_assets/comparing_fcr_and_conditional.pdf",1,"864 x 504 pts",78,FALSE
+"validation/generated/manuscript_assets/determining_r_l.pdf",1,"864 x 360 pts",162,FALSE
+"validation/generated/manuscript_assets/diff_comparison_dp_vs_quantile.pdf",1,"576 x 432 pts",92,FALSE
+"validation/generated/manuscript_assets/equivariant_vs_non_equivariant.pdf",1,"432 x 360 pts",38,FALSE
+"validation/generated/manuscript_assets/explained_ci.pdf",1,"432 x 288 pts",18,FALSE
+"validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m20.pdf",1,"1008 x 720 pts",247,FALSE
+"validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m50.pdf",1,"1008 x 720 pts",246,FALSE
+"validation/generated/manuscript_assets/fcr_cond_compare_combined.pdf",1,"1152 x 792 pts",248,FALSE
+"validation/generated/manuscript_assets/manson_by_adjusted.pdf",1,"864 x 576 pts",415,FALSE
+"validation/generated/manuscript_assets/manson_fcr_and_conditional.pdf",1,"792 x 432 pts",157,FALSE
+"validation/generated/manuscript_assets/one_sided_selection.pdf",1,"864 x 576 pts",60,FALSE
+"validation/generated/manuscript_assets/simulation_summary_result.pdf",1,"1152 x 576 pts",191,FALSE
+"validation/generated/manuscript_assets/surpass_forest.pdf",1,"792 x 432 pts",126,FALSE

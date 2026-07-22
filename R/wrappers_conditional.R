@@ -15,8 +15,9 @@
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #' @param direction Character. Either "positive" or "negative". Default "positive".
 #' @param mean Numeric. Mean of the estimator (for centering). Default 0.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper) on original scale.
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @details
 #' The conditional CI is valid only when the observed statistic is significant,
@@ -35,32 +36,24 @@ direction_preferring_conditional_ci <- function(y,
                                                  r = 1.3,
                                                  alpha = 0.05,
                                                  direction = c("positive", "negative"),
-                                                 mean = 0) {
-  # Validation
+                                                 mean = 0,
+                                                 details = FALSE) {
   validate_y(y)
   validate_sd(sd)
   validate_ct(ct)
   validate_r_conditional(r)
   validate_alpha(alpha)
+  validate_mean(mean)
+  validate_details(details)
   direction <- validate_direction(direction)
-
-  # Standardize to Z-scale
   z <- (y - mean) / sd
-
-  # Check significance condition
-  if (abs(z) <= ct) {
-    stop("Conditional CI requires |y/sd| > ct (significance condition not met).")
-  }
-
-  # Compute CI on Z-scale
+  validate_conditional_ci_input(z, ct)
   if (direction == "positive") {
-    ci_z <- dp_conditional_ci(y = z, ct = ct, r = r, alpha = alpha)
+    ci_z <- dp_conditional_ci(z, ct, r, alpha, details = TRUE)
   } else {
-    ci_z <- dn_conditional_ci(y = z, ct = ct, r = r, alpha = alpha)
+    ci_z <- dn_conditional_ci(z, ct, r, alpha, details = TRUE)
   }
-
-  # Transform back to original scale
-  mean + sd * ci_z
+  format_ci_output(transform_ci_details(ci_z, sd, mean), details)
 }
 
 #' Modified Pratt Conditional Confidence Interval
@@ -75,8 +68,9 @@ direction_preferring_conditional_ci <- function(y,
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #' @param direction Character. Either "positive" or "negative". Default "positive".
 #' @param mean Numeric. Mean of the estimator (for centering). Default 0.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper) on original scale.
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @examples
 #' modified_pratt_conditional_ci(y = 3.0, sd = 1.0, ct = qnorm(0.975),
@@ -89,34 +83,22 @@ modified_pratt_conditional_ci <- function(y,
                                            r = 1.3,
                                            alpha = 0.05,
                                            direction = c("positive", "negative"),
-                                           mean = 0) {
-  # Validation
+                                           mean = 0,
+                                           details = FALSE) {
   validate_y(y)
   validate_sd(sd)
   validate_ct(ct)
   validate_r_conditional(r)
   validate_alpha(alpha)
+  validate_mean(mean)
+  validate_details(details)
   direction <- validate_direction(direction)
-
-  # Standardize to Z-scale
   z <- (y - mean) / sd
-
-  # Check significance condition
-  if (abs(z) <= ct) {
-    stop("Conditional CI requires |y/sd| > ct (significance condition not met).")
-  }
-
-  # Compute CI on Z-scale
-  if (direction == "positive") {
-    ci_z <- mp_conditional_ci(y = z, ct = ct, r = r, alpha = alpha)
-  } else {
-    # Use reflection for negative direction
-    ci_z_pos <- mp_conditional_ci(y = -z, ct = ct, r = r, alpha = alpha)
-    ci_z <- c(-ci_z_pos[2], -ci_z_pos[1])
-  }
-
-  # Transform back to original scale
-  mean + sd * ci_z
+  validate_conditional_ci_input(z, ct)
+  ci_z <- mp_conditional_ci(if (direction == "positive") z else -z,
+                            ct, r, alpha, details = TRUE)
+  if (direction == "negative") ci_z <- reflect_ci_details(ci_z)
+  format_ci_output(transform_ci_details(ci_z, sd, mean), details)
 }
 
 #' Shortest Conditional Confidence Interval
@@ -129,8 +111,9 @@ modified_pratt_conditional_ci <- function(y,
 #' @param ct Numeric > 0. Critical value on Z-scale. Default qnorm(0.975).
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
 #' @param mean Numeric. Mean of the estimator (for centering). Default 0.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper) on original scale.
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @details
 #' The shortest CI is symmetric and does not have a direction parameter.
@@ -144,24 +127,16 @@ shortest_conditional_ci_wrapper <- function(y,
                                              sd,
                                              ct = qnorm(0.975),
                                              alpha = 0.05,
-                                             mean = 0) {
-  # Validation
+                                             mean = 0,
+                                             details = FALSE) {
   validate_y(y)
   validate_sd(sd)
   validate_ct(ct)
   validate_alpha(alpha)
-
-  # Standardize to Z-scale
+  validate_mean(mean)
+  validate_details(details)
   z <- (y - mean) / sd
-
-  # Check significance condition
-  if (abs(z) <= ct) {
-    stop("Conditional CI requires |y/sd| > ct (significance condition not met).")
-  }
-
-  # Compute CI on Z-scale
-  ci_z <- shortest_conditional_ci(y = z, ct = ct, alpha = alpha)
-
-  # Transform back to original scale
-  mean + sd * ci_z
+  validate_conditional_ci_input(z, ct)
+  ci_z <- shortest_conditional_ci(z, ct, alpha, details = TRUE)
+  format_ci_output(transform_ci_details(ci_z, sd, mean), details)
 }

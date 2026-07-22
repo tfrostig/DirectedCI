@@ -4,7 +4,7 @@
 \alias{shortest_marginal_ci_wrapper}
 \title{Shortest Marginal Confidence Interval}
 \usage{
-shortest_marginal_ci_wrapper(y, sd, alpha = 0.05, mean = 0)
+shortest_marginal_ci_wrapper(y, sd, alpha = 0.05, mean = 0, details = FALSE)
 }
 \arguments{
 \item{y}{Numeric. Observed estimator value.}
@@ -14,16 +14,19 @@ shortest_marginal_ci_wrapper(y, sd, alpha = 0.05, mean = 0)
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
 
 \item{mean}{Numeric. Mean of the estimator (for centering). Default 0.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper) on original scale.
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the shortest (symmetric) marginal confidence interval
 for an estimator Y ~ N(mu, sigma^2).
 }
 \details{
-The shortest CI is symmetric: y +/- z_{1-alpha/2} * sd.
+The shortest CI is symmetric with half-width
+\eqn{z_{1-\alpha/2}} times `sd`.
 No direction parameter is needed as it is symmetric.
 }
 \examples{

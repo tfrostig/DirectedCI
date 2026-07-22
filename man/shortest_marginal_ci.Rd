@@ -4,19 +4,22 @@
 \alias{shortest_marginal_ci}
 \title{Shortest Marginal Confidence Interval}
 \usage{
-shortest_marginal_ci(y, alpha = 0.05)
+shortest_marginal_ci(y, alpha = 0.05, details = FALSE)
 }
 \arguments{
 \item{y}{Numeric. Observed test statistic (on Z-scale).}
 
 \item{alpha}{Numeric in (0, 1). Significance level. Default 0.05.}
+
+\item{details}{Logical. Return endpoint topology when `TRUE`.}
 }
 \value{
-Numeric vector of length 2: c(lower, upper).
+Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the shortest (symmetric) confidence interval for a normal mean.
-This is the standard symmetric CI: y +/- z_{1-alpha/2}.
+This is the standard symmetric CI with half-width
+\eqn{z_{1-\alpha/2}}.
 }
 \examples{
 shortest_marginal_ci(y = 1.5, alpha = 0.05)

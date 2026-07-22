@@ -22,6 +22,10 @@
 #'
 #' @export
 mp_marginal_ar <- function(theta, r = 1.3, alpha = 0.05) {
+  validate_theta(theta)
+  validate_r_marginal(r)
+  validate_alpha(alpha)
+  if (r == 1) return(shortest_marginal_ar(theta, alpha))
   f <- function(beta) {
     qnorm(1 - (alpha - beta)) - qnorm(beta) - r * (2 * qnorm(1 - alpha / 2))
   }
@@ -65,52 +69,44 @@ mp_marginal_ar <- function(theta, r = 1.3, alpha = 0.05) {
 #' @param y Numeric. Observed test statistic (on Z-scale).
 #' @param r Numeric >= 1. Inflation factor. Default 1.3.
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.
-#' @param epsilon Numeric. Small value for open intervals at 0. Default 0.
+#' @param epsilon Deprecated numerical offset for open endpoints.
+#' @param details Logical. Return endpoint topology when `TRUE`.
 #'
-#' @return Numeric vector of length 2: c(lower, upper).
+#' @return Numeric bounds, or a topology-aware list when `details = TRUE`.
 #'
 #' @examples
 #' mp_marginal_ci(y = 1.5, r = 1.3, alpha = 0.05)
 #' mp_marginal_ci(y = -1.5, r = 1.3, alpha = 0.05)
 #'
 #' @export
-mp_marginal_ci <- function(y, r = 1.3, alpha = 0.05, epsilon = 0) {
-  # Handle negative y by symmetry: compute for |y| and reflect
-  if (y < 0) {
-    ci <- mp_marginal_ci(-y, r, alpha, epsilon)
-    return(sort(-ci))
-  }
+mp_marginal_ci <- function(y, r = 1.3, alpha = 0.05, epsilon = 0,
+                           details = FALSE) {
+  validate_y(y)
+  validate_r_marginal(r)
+  validate_alpha(alpha)
+  validate_epsilon_offset(epsilon)
+  validate_details(details)
+  ci <- evaluate_mp_marginal(abs(y), mp_marginal_regime_spec(r, alpha))
+  if (y < 0) ci <- reflect_ci_details(ci)
+  format_ci_output(ci, details, endpoint_offset = epsilon)
+}
 
-  # Find beta that achieves desired length expansion
-  # Length function: len(beta) = qnorm(1 - (alpha - beta)) - qnorm(beta)
-  # We want: len(beta) = r * 2 * qnorm(1 - alpha/2)
-  f <- function(beta) {
-    qnorm(1 - (alpha - beta)) - qnorm(beta) - r * 2 * qnorm(1 - alpha / 2)
-  }
+mp_marginal_regime_spec <- function(r, alpha) {
+  tail_epsilon <- epsilon_from_r_marginal(r, alpha)
+  list(
+    z_short = qnorm(1 - alpha + tail_epsilon),
+    z_alpha = qnorm(1 - alpha / 2),
+    z_long = qnorm(1 - tail_epsilon)
+  )
+}
 
-  eps <- .Machine$double.eps
-  beta <- uniroot(f, c(alpha / 2, alpha - eps), tol = eps)$root
-
-  # Compute the two quantile values
-  z_long <- qnorm(1 - (alpha - beta))   # Longer tail
-  z_short <- qnorm(1 - beta)            # Shorter tail
-  z_alpha <- qnorm(1 - alpha / 2)       # Standard threshold
-
-  # Compute CI based on y region (for positive y)
-  # Four regimes with truncation at 0 for middle regimes
-  if (y >= 0 && y < z_short) {
-    # Small y: full symmetric interval
-    ci <- c(y - z_short, y + z_short)
-  } else if (y >= z_short && y < z_alpha) {
-    # Medium-small y: truncate lower bound to 0 (closed)
-    ci <- c(0, y + z_short)
-  } else if (y >= z_alpha && y < z_long) {
-    # Medium-large y: truncate lower bound to 0 (open)
-    ci <- c(0 + epsilon, y + z_short)
-  } else {
-    # Large y: full asymmetric interval
-    ci <- c(y - z_long, y + z_short)
-  }
-
-  ci
+evaluate_mp_marginal <- function(y, spec) {
+  with(spec, {
+    if (y < z_short) return(new_ci_details(y - z_short, y + z_short))
+    if (y < z_alpha) return(new_ci_details(0, y + z_short))
+    if (y < z_long) {
+      return(new_ci_details(0, y + z_short, lower_closed = FALSE))
+    }
+    new_ci_details(y - z_long, y + z_short)
+  })
 }

@@ -9,9 +9,9 @@ dp_marginal_ar(theta, r_l, r_u = 1, switch_val = 0, alpha = 0.05)
 \arguments{
 \item{theta}{Numeric. Parameter value (on Z-scale).}
 
-\item{r_l}{Numeric in [0, 1]. Relative length factor for lower side.}
+\item{r_l}{Numeric >= 1. Inflation factor for the lower side.}
 
-\item{r_u}{Numeric in [0, 1]. Relative length factor for upper side. Default 1.}
+\item{r_u}{Numeric >= 1. Inflation factor for the upper side. Default 1.}
 
 \item{switch_val}{Numeric. Switching point between allocation rules. Default 0.}
 
@@ -33,7 +33,7 @@ Computes an acceptance region for a normal mean with asymmetric tail allocation.
 The asymmetry is governed by relative length parameters r_l and r_u.
 }
 \examples{
-dp_marginal_ar(theta = 0, r_l = 0.5, alpha = 0.05)
-dp_marginal_ar(theta = 1, r_l = 0.5, r_u = 1, alpha = 0.05)
+dp_marginal_ar(theta = 0, r_l = 1.3, alpha = 0.05)
+dp_marginal_ar(theta = 1, r_l = 1.3, r_u = 1, alpha = 0.05)
 
 }

@@ -1,0 +1,15 @@
+"name","source","produced_file","copied"
+"explained_ci","Simulations and Figures/Explanatory/explained_ci.pdf","validation/generated/manuscript_assets/explained_ci.pdf",TRUE
+"equivariant","Simulations and Figures/Explanatory/equivariant_vs_non_equivariant.pdf","validation/generated/manuscript_assets/equivariant_vs_non_equivariant.pdf",TRUE
+"manson_by_adjusted","Simulations and Figures/Real Examples/Manson/manson_by_adjusted.pdf","validation/generated/manuscript_assets/manson_by_adjusted.pdf",TRUE
+"manson_conditional","Simulations and Figures/Real Examples/Manson/manson_fcr_and_conditional.pdf","validation/generated/manuscript_assets/manson_fcr_and_conditional.pdf",TRUE
+"diff_dp","Simulations and Figures/Explanatory/diff_comparison_dp_vs_quantile.pdf","validation/generated/manuscript_assets/diff_comparison_dp_vs_quantile.pdf",TRUE
+"determining_r","Simulations and Figures/Explanatory/determining_r_l.pdf","validation/generated/manuscript_assets/determining_r_l.pdf",TRUE
+"ar_ci_all","Simulations and Figures/Explanatory/ar_ci_all.pdf","validation/generated/manuscript_assets/ar_ci_all.pdf",TRUE
+"simulation_summary","Simulations and Figures/Method_Comparison_Over_Theta/simulation_summary_result.pdf","validation/generated/manuscript_assets/simulation_summary_result.pdf",TRUE
+"by_comparison","Simulations and Figures/BY_vs_Conditional_Envelope/comparing_fcr_and_conditional.pdf","validation/generated/manuscript_assets/comparing_fcr_and_conditional.pdf",TRUE
+"fcr_comparison","Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined.pdf","validation/generated/manuscript_assets/fcr_cond_compare_combined.pdf",TRUE
+"fcr_appendix_m20","Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m20.pdf","validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m20.pdf",TRUE
+"fcr_appendix_m50","Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m50.pdf","validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m50.pdf",TRUE
+"one_sided","updated_figures_for_study/one_sided_selection.pdf","validation/generated/manuscript_assets/one_sided_selection.pdf",TRUE
+"surpass","Simulations and Figures/Real Examples/SURPASS/surpass_forest.pdf","validation/generated/manuscript_assets/surpass_forest.pdf",TRUE

@@ -1,11 +1,11 @@
 Package: DirectedCI
 Type: Package
 Title: Direction Preferring Confidence Intervals for Normal Means
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person(
       "Tzvi", "Frostig",
-      email = "tzvi.frostig@example.com",
+      email = "tfrostig@gmail.com",
       role = c("aut", "cre")
     )
   )
@@ -13,13 +13,14 @@ Description: Implements direction-preferring confidence intervals for location
     parameters under normal models. Provides marginal (unconditional) and
     conditional confidence intervals using three methods: direction preferring,
     modified Pratt, and shortest. The methods are based on acceptance region
-    inversion and allow preferential inference in a specified direction while
-    maintaining nominal coverage.
+    inversion. Exact acceptance-region inversions have nominal coverage;
+    compatible two-bound interval hulls can be conservative when the exact
+    inversion is disconnected.
 License: MIT + file LICENSE
 Encoding: UTF-8
-LazyData: true
 Imports:
-    stats
+    stats,
+    utils
 Suggests:
     dplyr,
     ggplot2,
@@ -31,4 +32,4 @@ Config/testthat/edition: 3
 URL: https://github.com/tfrostig/DirectedCI
 BugReports: https://github.com/tfrostig/DirectedCI/issues
 VignetteBuilder: knitr
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.0.0
