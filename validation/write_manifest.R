@@ -24,7 +24,7 @@ git_value <- function(args) {
 }
 
 write_run_manifest <- function(output_dir, checksums) {
-  session <- capture.output(sessionInfo())
+  session <- sub("[[:space:]]+$", "", capture.output(sessionInfo()))
   lines <- c(
     paste("generated_at_utc:", format(Sys.time(), tz = "UTC", usetz = TRUE)),
     paste("git_sha:", git_value("rev-parse HEAD")),
@@ -34,7 +34,7 @@ write_run_manifest <- function(output_dir, checksums) {
     "seeds: method=12345; fcr=20260722",
     "validation_grid: theta=-8:8 by 0.5; r=1,1.1,1.3,1.5,2; alpha=.01,.025,.05,.10; ct=qnorm(.95),qnorm(.975),3",
     paste("output_count:", nrow(checksums)),
-    "session_info:", paste0("  ", session)
+    "session_info:", ifelse(nzchar(session), paste0("  ", session), "")
   )
   writeLines(lines, file.path(output_dir, "run_manifest.txt"))
 }

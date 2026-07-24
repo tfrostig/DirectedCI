@@ -41,6 +41,38 @@ dp_marginal_equation <- function() {
   )
 }
 
+dp_conditional_equation <- function() {
+  c(
+    "When $b_1<b_2<b_3<-c<c<b_4<b_5$ (including the manuscript's",
+    "default parameters), the validated convex hull has seven regimes:",
+    "\\begin{equation} \\label{eq:spcmp_CI}",
+    "\\mathcal I^c_{pp,+}(y;r,\\alpha)=\\begin{cases}",
+    "[S_-(y),S_+(y)],&y<b_1,\\\\",
+    "[S_-(y),D_+(y)],&b_1\\le y<b_2,\\\\",
+    "[S_-(y),0],&b_2\\le y<b_3,\\\\",
+    "[S_-(y),S_+(y)],&b_3\\le y<-c,\\\\",
+    "[D_-(y),S_+(y)],&c<y\\le b_4,\\\\",
+    "(0,S_+(y)],&b_4<y\\le b_5,\\\\",
+    "[S_-(y),S_+(y)],&b_5<y.",
+    "\\end{cases}",
+    "\\end{equation}",
+    "Here $[S_-(y),S_+(y)]$ is the shortest conditional CI and, writing",
+    "$a_-(\\theta;r)=\\min\\mathcal A^c_{pp,+}(\\theta;r)$ and",
+    "$a_+(\\theta;r)=\\max\\mathcal A^c_{pp,+}(\\theta;r)$,",
+    "$D_+(y)$ is the largest root of $a_-(\\theta;r)=y$ on",
+    "$[\\theta_r,0]$ and $D_-(y)$ is the smallest root of",
+    "$a_+(\\theta;r)=y$ on $[\\theta_r,0]$.",
+    "The generated transitions are",
+    "\\[b_1=a_-(\\theta_r;r),\\quad b_2=a_-(0;r),\\quad",
+    "b_3=a_-(0;1),\\quad b_4=a_+(0;r),\\quad b_5=a_+(0;1),\\]",
+    "where $\\theta_r=-\\widetilde\\theta_1$. The endpoint at zero is",
+    "closed on the negative side and at $y=b_4$, and open for",
+    "$b_4<y\\le b_5$. If these transitions are not ordered, the interval",
+    "is defined and evaluated directly as the convex hull of",
+    "$\\{\\theta:y\\in\\mathcal A^c_{pp,+}(\\theta;r)\\}$."
+  )
+}
+
 mp_marginal_equations <- function() {
   c(
     "\\begin{equation} \\label{eq:acceptance_mp}",
@@ -111,6 +143,19 @@ write_regime_outputs <- function(output_dir) {
   write.csv(regimes, file.path(output_dir, "dp_marginal_regimes.csv"), row.names = FALSE)
   writeLines(dp_marginal_equation(), file.path(output_dir, "dp_marginal_equation.tex"))
   unlist(spec[c("c0", "c1", "c2", "c3", "c4", "epsilon")])
+}
+
+write_dp_conditional_regime_outputs <- function(output_dir) {
+  ct <- qnorm(0.975)
+  spec <- DirectedCI:::dp_conditional_regime_spec(ct, 1.3, 0.05)
+  write.csv(spec$regimes,
+    file.path(output_dir, "dp_conditional_regimes.csv"), row.names = FALSE)
+  values <- c(theta_r = spec$theta_r, spec$thresholds)
+  write.csv(data.frame(name = names(values), value = as.numeric(values)),
+    file.path(output_dir, "dp_conditional_thresholds.csv"), row.names = FALSE)
+  writeLines(dp_conditional_equation(),
+    file.path(output_dir, "dp_conditional_equation.tex"))
+  invisible(values)
 }
 
 write_mp_regime_outputs <- function(output_dir) {
@@ -215,22 +260,27 @@ manuscript_registry <- function(path = "context/manuscript.MD") {
 
 generated_equation_registry <- function() {
   data.frame(
-    label = c("eq:pp-marginal", "eq:acceptance_mp", "eq:ci_mp",
+    label = c("eq:pp-marginal", "eq:spcmp_CI", "eq:acceptance_mp", "eq:ci_mp",
               "eq:acceptance_cmp", "eq:ci_cmp"),
     artifact_type = "eq",
     description = c("Generated seven-regime marginal DP hull",
+      "Generated seven-regime conditional DP hull",
       "Generated marginal MP acceptance region", "Generated four-regime marginal MP hull",
       "Generated conditional MP acceptance-region definition",
       "Generated five-regime conditional MP hull"),
-    analytic_source = c("dp_marginal_regime_spec", rep("mp_marginal_regime_spec", 2),
+    analytic_source = c("dp_marginal_regime_spec", "dp_conditional_regime_spec",
+      rep("mp_marginal_regime_spec", 2),
       rep("mp_conditional_regime_spec", 2)),
     generator_script = "validation/generate_manuscript.R",
-    parameters = c("alpha, r, epsilon, c0-c4", rep("alpha, r, epsilon", 2),
+    parameters = c("alpha, r, epsilon, c0-c4",
+      "alpha, r, ct, theta_r, b1-b5", rep("alpha, r, epsilon", 2),
       rep("alpha, r, ct, generated transitions", 2)),
-    mapping_helpers = c("epsilon_from_r_marginal", rep("epsilon_from_r_marginal", 2),
+    mapping_helpers = c("epsilon_from_r_marginal", "epsilon_from_r_conditional",
+      rep("epsilon_from_r_marginal", 2),
       rep("epsilon_from_r_conditional", 2)),
     validating_test = "tests/testthat/test-mathematical-validation.R",
     produced_file = c("validation/generated/dp_marginal_equation.tex",
+      "validation/generated/dp_conditional_equation.tex",
       rep("validation/generated/mp_marginal_equations.tex", 2),
       rep("validation/generated/mp_conditional_equations.tex", 2))
   )

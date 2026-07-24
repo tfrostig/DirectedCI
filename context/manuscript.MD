@@ -1185,30 +1185,7 @@ In both the marginal and conditional case, there are two differences: first, the
 
 The CI is taken as the convex hull of the confidence region obtained by the inversion of the acceptance region (\cref{eq:spcmp_acceptance}),
 
-\begin{equation} \label{eq:spcmp_CI}
-\mathcal{I}_{pp}(y; \alpha, \epsilon)=
-\begin{cases}
-\begin{aligned}
-% negative values
-& \big( u_2^{-1}(y; 1), & l_2^{-1}(y; 1) \big)    \quad      & \text{if } y < l_2(\theta^-_1; r) \\
-& \big( u_2^{-1}(y; 1), & l_1^{-1}(y; r) \big)     \quad      & \text{if }  l_2(\theta^-_1; r) \leq y < l_1(0; r) \\
-& \big( u_2^{-1}(y; 1), & 0 \big] \quad      &  \text{if } l_1(0; r) \leq y < l_1(0; 1) \\
-& \big( u_2^{-1}(y; 1), & l_1^{-1}(y; r) \big)    \quad      &  \text{if } l_1(0; 1) \leq y < -c \\
-% positive values
-& \big( u_1^{-1}(y; r), & l_2^{-1}(y, 1) \big)    \quad      & \text{if } c \leq y < u_1(0; r) \\
-& \big(0, & l_2^{-1}(y; 1) \big)  \quad   & \text{if }  u_1(0; r) \leq y < u_1(0; 1) \\
-& \big( u_1^{-1}(y; r), & l_2^{-1}(y, 1) \big)     \quad      & \text{if }  u_1(0; 1) \leq y < u_2(0; 1) \\
-& \big[ u_2^{-1}(y; r), & l_2^{-1}(y, 1) \big)     \quad      & \text{if}    \;u_2(0; 1) \geq y. \\
-\end{aligned}
-\end{cases}
-\end{equation}
-
-
-The inversion is similar to \cite{weinstein2013selection}.
-$\theta^{-}_1=-\theta_1^*$, where $\theta_1^*$ is the generated conditional acceptance-region transition.
-
-
-%$l_2(\theta^{-}_1; r)$, is the minimal lower-bound of the acceptance region for $\theta < 0$, since for smaller $\theta$ the acceptance region revert to the shortest acceptance region. By using the lower-bound of $\theta^{-}_1$, we ensure that the convex hull is taken (as $l_2(\theta^{-}_1; r) < l_2(\theta^{-}_1; 1)$).
+\input{../validation/generated/dp_conditional_equation.tex}
 
 
 

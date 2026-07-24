@@ -28,8 +28,9 @@ bisect_transition <- function(predicate, left, right, left_inside, iterations = 
 }
 
 reference_invert_ar <- function(y, ar_function, theta_limit = 20,
-                                grid_size = 4001) {
-  grid <- seq(-theta_limit, theta_limit, length.out = grid_size)
+                                grid_size = 4001, seed_points = numeric()) {
+  regular <- seq(-theta_limit, theta_limit, length.out = grid_size)
+  grid <- sort(unique(c(regular, seed_points)))
   inside <- vapply(grid, function(theta) {
     ar_contains_y(ar_function(theta)$ar, y)
   }, logical(1))

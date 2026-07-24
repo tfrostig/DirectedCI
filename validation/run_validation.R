@@ -73,6 +73,41 @@ conditional_inversion_rows <- function() {
   do.call(rbind, rows)
 }
 
+conditional_dp_regime_rows <- function(grid) {
+  rows <- list()
+  for (ct in grid$ct) for (r in grid$r[grid$r > 1]) {
+    for (alpha in grid$alpha) {
+      spec <- DirectedCI:::dp_conditional_regime_spec(ct, r, alpha)
+      boundary_y <- as.vector(outer(
+        c(spec$thresholds, -ct, ct), c(-1e-8, 0, 1e-8), `+`
+      ))
+      dense_y <- c(seq(-8, -ct - 0.01, length.out = 9),
+                   seq(ct + 0.01, 8, length.out = 9))
+      ys <- unique(c(boundary_y[abs(boundary_y) > ct], dense_y))
+      for (y in ys) {
+        ar <- function(theta) dp_conditional_ar(theta, ct, r, alpha)
+        ref <- invert_ar_independently(y, ar, size = 1201,
+                                       seed_points = c(spec$theta_r, 0))
+        ci <- dp_conditional_ci(y, ct, r, alpha, details = TRUE)
+        zero_member <- ar_accepts(ar(0)$ar, y)
+        topology <- (ci$lower != 0 ||
+          identical(ci$lower_closed, zero_member)) &&
+          (ci$upper != 0 ||
+          identical(ci$upper_closed, zero_member))
+        rows[[length(rows) + 1]] <- data.frame(
+          ct, r, alpha, canonical = spec$canonical, y,
+          regime = if (spec$canonical) {
+            DirectedCI:::dp_conditional_regime_index(y, spec)
+          } else NA_integer_,
+          max_bound_error = max(abs(c(ci$lower - ref$lower, ci$upper - ref$upper))),
+          topology_matches = topology
+        )
+      }
+    }
+  }
+  do.call(rbind, rows)
+}
+
 nesting_rows <- function(grid) {
   rows <- list()
   add <- function(method, rule, y, a1, a2, outer, inner) {
@@ -210,6 +245,7 @@ run_validation <- function() {
   ar <- ar_probability_rows(grid)
   inversion <- inversion_rows()
   conditional_inversion <- conditional_inversion_rows()
+  conditional_dp_regimes <- conditional_dp_regime_rows(grid)
   nesting <- nesting_rows(grid)
   conditional_nesting <- conditional_nesting_rows(grid)
   conditional_scan <- conditional_scan_rows(grid)
@@ -220,6 +256,8 @@ run_validation <- function() {
   write.csv(inversion, file.path(output_dir, "inversion_validation.csv"), row.names = FALSE)
   write.csv(conditional_inversion,
     file.path(output_dir, "conditional_inversion_validation.csv"), row.names = FALSE)
+  write.csv(conditional_dp_regimes,
+    file.path(output_dir, "dp_conditional_regime_validation.csv"), row.names = FALSE)
   write.csv(nesting, file.path(output_dir, "nesting_validation.csv"), row.names = FALSE)
   write.csv(conditional_nesting, file.path(output_dir, "conditional_nesting_validation.csv"), row.names = FALSE)
   write.csv(conditional_scan, file.path(output_dir, "conditional_boundary_scan.csv"), row.names = FALSE)
@@ -229,6 +267,7 @@ run_validation <- function() {
   defaults <- write_default_macros(output_dir)
   write.csv(defaults, file.path(output_dir, "default_mappings.csv"), row.names = FALSE)
   write_regime_outputs(output_dir)
+  write_dp_conditional_regime_outputs(output_dir)
   write_mp_regime_outputs(output_dir)
   assets <- copy_manuscript_assets(output_dir)
   write.csv(assets, file.path(output_dir, "manuscript_assets.csv"), row.names = FALSE)
@@ -236,11 +275,14 @@ run_validation <- function() {
   write_theorem_audit(output_dir, nesting, lengths, by)
   stopifnot(max(ar$error) <= 1e-10, max(inversion$max_bound_error) <= 1e-6,
             max(conditional_inversion$max_bound_error) <= 1e-6,
+            max(conditional_dp_regimes$max_bound_error) <= 1e-6,
+            all(conditional_dp_regimes$topology_matches),
             all(nesting$nested[nesting$rule == "fixed_r"]), all(assets$copied),
             all(conditional_nesting$nested), all(is.na(conditional_scan$error)),
             all(file.exists(registry$produced_file)))
   invisible(list(ar = ar, inversion = inversion, nesting = nesting,
-                 mappings = mappings, lengths = lengths, by = by))
+                 mappings = mappings, lengths = lengths, by = by,
+                 conditional_dp_regimes = conditional_dp_regimes))
 }
 
 if (Sys.getenv("DIRECTEDCI_SKIP_AUTORUN") != "true") run_validation()

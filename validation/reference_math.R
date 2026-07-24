@@ -35,8 +35,9 @@ inversion_run <- function(grid, accepted, start, end, predicate) {
   c(lower = lower, upper = upper)
 }
 
-invert_ar_independently <- function(y, ar_function, limit = 24, size = 4801) {
-  grid <- seq(-limit, limit, length.out = size)
+invert_ar_independently <- function(y, ar_function, limit = 24, size = 4801,
+                                    seed_points = numeric()) {
+  grid <- sort(unique(c(seq(-limit, limit, length.out = size), seed_points)))
   predicate <- function(theta) ar_accepts(ar_function(theta)$ar, y)
   accepted <- vapply(grid, predicate, logical(1))
   runs <- rle(accepted)

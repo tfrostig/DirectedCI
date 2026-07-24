@@ -48,6 +48,51 @@ test_that("independent AR inversion matches representative CI functions", {
   for (case in marginal_cases) compare_reference_inversion(case)
 })
 
+test_that("conditional DP seven-regime equation matches adaptive AR inversion", {
+  ct <- qnorm(0.975)
+  spec <- DirectedCI:::dp_conditional_regime_spec(ct, 1.3, 0.05)
+  boundaries <- c(spec$thresholds, -ct, ct)
+  ys <- unique(as.vector(outer(boundaries, c(-1e-8, 0, 1e-8), `+`)))
+  ys <- ys[abs(ys) > ct]
+  expect_equal(nrow(spec$regimes), 7)
+  for (y in ys) {
+    reference <- reference_invert_ar(
+      y, function(theta) dp_conditional_ar(theta, ct, 1.3, 0.05),
+      seed_points = c(spec$theta_r, 0)
+    )
+    ci <- dp_conditional_ci(y, ct, 1.3, 0.05, details = TRUE)
+    expect_equal(c(ci$lower, ci$upper),
+                 c(reference$lower, reference$upper), tolerance = 1e-6)
+    if (ci$lower == 0) {
+      expect_identical(ci$lower_closed, reference$lower_closed)
+    }
+    if (ci$upper == 0) {
+      expect_identical(ci$upper_closed, reference$upper_closed)
+    }
+  }
+})
+
+test_that("conditional DP AR brackets roots at the former failure", {
+  theta <- -0.78144729614257913
+  ct <- qnorm(0.975)
+  ar <- dp_conditional_ar(theta, ct, 1.3, 0.05)
+  expect_equal(conditional_ar_probability(ar$ar, theta, ct), 0.95,
+               tolerance = 1e-10)
+})
+
+test_that("conditional DP falls back to inversion when transitions reorder", {
+  ct <- 3
+  spec <- DirectedCI:::dp_conditional_regime_spec(ct, 2, 0.01)
+  expect_false(spec$canonical)
+  y <- -6.7525
+  reference <- reference_invert_ar(
+    y, function(theta) dp_conditional_ar(theta, ct, 2, 0.01),
+    seed_points = c(spec$theta_r, 0)
+  )
+  ci <- dp_conditional_ci(y, ct, 2, 0.01)
+  expect_equal(ci, c(reference$lower, reference$upper), tolerance = 1e-6)
+})
+
 test_that("validation exposes convex-hull overcoverage for disconnected DP inversion", {
   reference <- reference_invert_ar(-5, function(theta) {
     dp_marginal_ar(theta, 1.3)

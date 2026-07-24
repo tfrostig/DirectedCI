@@ -1,11 +1,11 @@
-generated_at_utc: 2026-07-22 17:16:23 UTC
-git_sha: d68bdc16f03f60f3bdc6104f76825afed76f24d6
-git_status_dirty: FALSE
-package_tarball_sha256: 08e97d67a9a126fa1967e7031b651f241eabd7a867f55f2ca2c003068cdb3aa8
+generated_at_utc: 2026-07-24 08:07:12 UTC
+git_sha: 1f39d1b5a5f7d8fc96a4163eed3c92b07687e09c
+git_status_dirty: TRUE
+package_tarball_sha256: 131e1e6429017862d25aa09f89bb698c476ea32c593044b1698fce59542f42fe
 renv_lock_sha256: 59a62e7c7539ae049c67077c785e9803cd1f18de8b5446e5cec74ff5c4b7e2d7
 seeds: method=12345; fcr=20260722
 validation_grid: theta=-8:8 by 0.5; r=1,1.1,1.3,1.5,2; alpha=.01,.025,.05,.10; ct=qnorm(.95),qnorm(.975),3
-output_count: 69
+output_count: 73
 session_info:
   R version 4.6.0 (2026-04-24)
   Platform: aarch64-apple-darwin23

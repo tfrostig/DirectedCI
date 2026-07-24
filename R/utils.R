@@ -144,7 +144,7 @@ direct_interval_root <- function(fun, interval) {
   values <- vapply(interval, function(x) tryCatch(fun(x), error = function(e) NA_real_),
                    numeric(1))
   if (any(!is.finite(values)) || prod(values) > 0) return(NULL)
-  uniroot(fun, interval, tol = 1e-12)$root
+  suppressWarnings(uniroot(fun, interval, tol = 1e-12)$root)
 }
 
 ar_contains_observation <- function(ar, y) {
@@ -162,20 +162,23 @@ refine_membership_boundary <- function(predicate, left, right, left_value) {
   (left + right) / 2
 }
 
-ar_inversion_grid <- function(y, ar_function, limit, grid_size) {
-  grid <- seq(-limit, limit, length.out = grid_size)
+ar_inversion_grid <- function(y, ar_function, limit, grid_size,
+                              seed_points = numeric()) {
+  grid <- sort(unique(c(seq(-limit, limit, length.out = grid_size),
+                        seed_points)))
   predicate <- function(theta) ar_contains_observation(ar_function(theta)$ar, y)
   accepted <- vapply(grid, predicate, logical(1))
   list(grid = grid, accepted = accepted, predicate = predicate)
 }
 
-invert_ar_hull <- function(y, ar_function, grid_size = 801) {
+invert_ar_hull <- function(y, ar_function, grid_size = 801,
+                           seed_points = numeric()) {
   limit <- max(20, abs(y) + 10)
-  scan <- ar_inversion_grid(y, ar_function, limit, grid_size)
+  scan <- ar_inversion_grid(y, ar_function, limit, grid_size, seed_points)
   for (i in seq_len(4)) {
     if (any(scan$accepted) && !scan$accepted[1] && !tail(scan$accepted, 1)) break
     limit <- limit * 2
-    scan <- ar_inversion_grid(y, ar_function, limit, grid_size)
+    scan <- ar_inversion_grid(y, ar_function, limit, grid_size, seed_points)
   }
   indices <- which(scan$accepted)
   if (!length(indices)) stop("Acceptance-region inversion is empty.")
