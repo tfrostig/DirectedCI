@@ -130,13 +130,15 @@ forest_plot <- function(ci_set, method_levels_use = NULL,
 #' Three methods per facet: Standard, MP, DP+/DP-. The Conditional facet rows
 #' for non-selected endpoints are returned as NA (caller can drop them).
 #'
+#' @param k Number selected across the full BY family.
+#'
 #' @return data.frame with columns: label, mean_z, se, selected, setting,
 #'   family ("Standard"/"MP"/"DP+"/"DP-"), type (full prefixed name),
 #'   lower, upper.
 compute_two_facet_long <- function(estimates, ses, labels,
                                     m, alpha = 0.05,
                                     direction = c("positive", "negative"),
-                                    r = 1.3, ct = NULL) {
+                                    r = 1.3, ct = NULL, k = NULL) {
   direction <- match.arg(direction)
   dp_label  <- if (direction == "positive") "DP+" else "DP-"
   cond_dp   <- if (direction == "positive") dp_conditional_ci else dn_conditional_ci
@@ -146,7 +148,7 @@ compute_two_facet_long <- function(estimates, ses, labels,
   if (is.null(ct)) ct <- qnorm(1 - alpha / m)
   z_stats   <- estimates / ses
   selected  <- abs(z_stats) > ct
-  R         <- sum(selected)
+  R         <- if (is.null(k)) sum(selected) else k
   by_alpha  <- (R / m) * alpha
 
   safe_ci <- function(expr) tryCatch(expr, error = function(e) c(NA_real_, NA_real_))

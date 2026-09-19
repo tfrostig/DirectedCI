@@ -78,22 +78,19 @@ displays them in a forest plot format. Methods include:
 }
 }
 \examples{
-\dontrun{
-# Example with simulated data
-set.seed(123)
-n <- 10
-estimates <- rnorm(n, mean = 0.5, sd = 1)
-se <- rep(0.3, n)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  set.seed(123)
+  n <- 10
+  estimates <- rnorm(n, mean = 0.5, sd = 1)
+  se <- rep(0.3, n)
+  z_stats <- estimates / se
+  selected <- abs(z_stats) > qnorm(0.975)
 
-# Select significant ones
-z_stats <- estimates / se
-selected <- abs(z_stats) > qnorm(0.975)
-
-plot_ci_comparison(
-  estimates = estimates[selected],
-  se = se[selected],
-  m = n
-)
+  plot_ci_comparison(
+    estimates = estimates[selected],
+    se = se[selected],
+    m = n
+  )
 }
 
 }

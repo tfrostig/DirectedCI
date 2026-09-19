@@ -30,3 +30,9 @@ mp_marginal_ci(y = 1.5, r = 1.3, alpha = 0.05)
 mp_marginal_ci(y = -1.5, r = 1.3, alpha = 0.05)
 
 }
+\references{
+Benjamini Y, Hochberg Y, Stark PB (1998). "Confidence Intervals with More
+Power to Determine the Sign: Two Ends Constrain the Means." *Journal of the
+American Statistical Association*, 93(441), 309--317.
+\doi{10.1080/01621459.1998.10474112}
+}

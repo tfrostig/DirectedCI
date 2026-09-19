@@ -1,3 +1,8 @@
+if (!requireNamespace("DirectedCI", quietly = TRUE)) {
+  stop("Install the local DirectedCI package before running validation.")
+}
+library(DirectedCI)
+
 source("validation/reference_math.R")
 source("validation/generate_manuscript.R")
 

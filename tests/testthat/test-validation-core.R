@@ -60,7 +60,9 @@ test_that("MP conditional root bracketing covers the regression point", {
 })
 
 test_that("active manuscript text has no inconsistent epsilon literals", {
-  path <- testthat::test_path("..", "..", "context", "manuscript.MD")
+  path <- testthat::test_path("..", "..", "manuscript",
+                             "Conditional_Confidence_Intervals",
+                             "mainJAJA_revised.tex")
   skip_if_not(file.exists(path))
   active <- paste(sub("%.*$", "", readLines(path, warn = FALSE)), collapse = "\n")
   forbidden <- c("2\\.4\\s*(?:\\\\cdot|×)\\s*10",
@@ -69,16 +71,35 @@ test_that("active manuscript text has no inconsistent epsilon literals", {
   expect_false(any(vapply(forbidden, grepl, logical(1), x = active, perl = TRUE)))
 })
 
-test_that("generated MP manuscript equations replace stale hand-written forms", {
+test_that("generated equations use unambiguous selected-support notation", {
   root <- testthat::test_path("..", "..")
-  manuscript <- file.path(root, "context", "manuscript.MD")
+  manuscript <- file.path(root, "manuscript", "Conditional_Confidence_Intervals",
+                          "mainJAJA_revised.tex")
   marginal <- file.path(root, "validation", "generated", "mp_marginal_equations.tex")
   conditional <- file.path(root, "validation", "generated", "mp_conditional_equations.tex")
   skip_if_not(all(file.exists(c(manuscript, marginal, conditional))))
   active <- paste(sub("%.*$", "", readLines(manuscript, warn = FALSE)), collapse = "\n")
-  expect_match(active, "mp_marginal_equations\\.tex")
-  expect_match(active, "mp_conditional_equations\\.tex")
+  expect_match(active, "\\\\label\\{eq:ci_mp\\}")
+  expect_match(active, "\\\\label\\{eq:ci_cmp\\}")
   expect_match(paste(readLines(marginal), collapse = "\n"), "eq:ci_mp")
   expect_match(paste(readLines(conditional), collapse = "\n"), "eq:ci_cmp")
-  expect_false(grepl("\\\\label\\{eq:ci_mp\\}", active))
+  expect_false(grepl("\\\\pp|\\\\mathcal [IA]\\^c", active))
+  expect_match(paste(readLines(conditional), collapse = "\n"),
+               "\\\\(?:Icond|Acond)|\\\\mathcal H\\^\\{\\\\mathrm\\{sel\\}\\}")
+})
+
+test_that("manuscript registry covers every active equation, figure, and table", {
+  root <- testthat::test_path("..", "..")
+  manuscript <- file.path(root, "manuscript", "Conditional_Confidence_Intervals",
+                          "mainJAJA_revised.tex")
+  registry_path <- file.path(root, "validation", "generated",
+                             "manuscript_code_map.csv")
+  skip_if_not(all(file.exists(c(manuscript, registry_path))))
+  active <- sub("%.*$", "", readLines(manuscript, warn = FALSE))
+  matches <- gregexpr("\\\\label\\{(?:eq:|fig:|tab:)[^}]+\\}", active,
+                      perl = TRUE)
+  labels <- unique(gsub("^\\\\label\\{|\\}$", "", unlist(regmatches(active, matches))))
+  registry <- read.csv(registry_path, stringsAsFactors = FALSE)
+  expect_setequal(labels, registry$label)
+  expect_true(all(file.exists(file.path(root, registry$produced_file))))
 })

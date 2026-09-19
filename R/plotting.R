@@ -1,6 +1,3 @@
-#' @title Plotting Functions for DirectedCI
-#' @description Visualization utilities for acceptance regions and confidence intervals.
-
 utils::globalVariables(c("lower", "upper"))
 
 #' Plot Conditional Acceptance Region
@@ -19,8 +16,8 @@ utils::globalVariables(c("lower", "upper"))
 #' @return A ggplot2 object.
 #'
 #' @examples
-#' \dontrun{
-#' plot_conditional_ar(ct = qnorm(0.975), r = 1.3, type = "dp")
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   plot_conditional_ar(ct = qnorm(0.975), r = 1.3, type = "dp")
 #' }
 #'
 #' @export
@@ -136,22 +133,19 @@ add_shortest_ar_layer <- function(plot) {
 #' }
 #'
 #' @examples
-#' \dontrun{
-#' # Example with simulated data
-#' set.seed(123)
-#' n <- 10
-#' estimates <- rnorm(n, mean = 0.5, sd = 1)
-#' se <- rep(0.3, n)
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   set.seed(123)
+#'   n <- 10
+#'   estimates <- rnorm(n, mean = 0.5, sd = 1)
+#'   se <- rep(0.3, n)
+#'   z_stats <- estimates / se
+#'   selected <- abs(z_stats) > qnorm(0.975)
 #'
-#' # Select significant ones
-#' z_stats <- estimates / se
-#' selected <- abs(z_stats) > qnorm(0.975)
-#'
-#' plot_ci_comparison(
-#'   estimates = estimates[selected],
-#'   se = se[selected],
-#'   m = n
-#' )
+#'   plot_ci_comparison(
+#'     estimates = estimates[selected],
+#'     se = se[selected],
+#'     m = n
+#'   )
 #' }
 #'
 #' @export

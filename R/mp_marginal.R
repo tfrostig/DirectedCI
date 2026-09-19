@@ -66,6 +66,12 @@ mp_marginal_ar <- function(theta, r = 1.3, alpha = 0.05) {
 #' Prefers positive direction by default. The CI truncates at 0 for
 #' certain y values to give more power to determine the sign.
 #'
+#' @references
+#' Benjamini Y, Hochberg Y, Stark PB (1998). "Confidence Intervals with More
+#' Power to Determine the Sign: Two Ends Constrain the Means." *Journal of the
+#' American Statistical Association*, 93(441), 309--317.
+#' \doi{10.1080/01621459.1998.10474112}
+#'
 #' @param y Numeric. Observed test statistic (on Z-scale).
 #' @param r Numeric >= 1. Inflation factor. Default 1.3.
 #' @param alpha Numeric in (0, 1). Significance level. Default 0.05.

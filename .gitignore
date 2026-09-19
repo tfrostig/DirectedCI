@@ -25,3 +25,10 @@ papers/*.pdf
 # Context
 figures_for_paper/
 .positai
+
+# Local manuscript and scratch material
+manuscript/
+misc/
+tmp/
+DirectedCI_*.tar.gz
+validation/generated/reproduction_results_*.csv

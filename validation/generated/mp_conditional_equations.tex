@@ -1,15 +1,16 @@
 \begin{equation} \label{eq:acceptance_cmp}
-\mathcal A^c_{mp}(\theta;r,\alpha)=\operatorname{MPAR}_c(\theta;r,\alpha),
-\quad \Pr_\theta\{Y\in\mathcal A^c_{mp}\mid |Y|>c\}=1-\alpha,
-\quad |\mathcal A^c_{mp}|_{nt}=r|\mathcal A^c_s|_{nt}\quad(\theta\ne0),
+\Acond_{\mathrm{MP}}(\theta;r,\alpha,c)=\operatorname{MPAR}_{\mathrm{sel}}(\theta;r,\alpha,c),
+\quad \Pr_\theta\{Y\in\Acond_{\mathrm{MP}}\mid |Y|>c\}=1-\alpha,
+\quad |\Acond_{\mathrm{MP}}|_{nt}=r|\Acond_{\STD}|_{nt}
+\quad(\theta\in\Theta_{\mathrm{active}}),
 \end{equation}
-with $\mathcal A^c_{mp}(-\theta)=-\mathcal A^c_{mp}(\theta)$ and the shortest
+with $\Acond_{\mathrm{MP}}(-\theta)=-\Acond_{\mathrm{MP}}(\theta)$ and the shortest
 conditional region used at $\theta=0$. Here $|\cdot|_{nt}$ is nontruncated length.
-Let $x=|Y|$, $b_1=\widetilde x_1$, $b_2=z^c_{\alpha/2}$,
+Let $x=|Y|$, $b_1=\widetilde x_1$, $b_2=z_{\alpha/2,\mathrm{sel}}$,
 $b_3=\widetilde x_2$, and $b_4=c+r\ell_s(\widetilde\theta_1)$.
 The generated five-regime hull is
 \begin{equation} \label{eq:ci_cmp}
-\mathcal H^c_{mp}(x)=\begin{cases}
+\mathcal H^{\mathrm{sel}}_{\mathrm{MP}}(x)=\begin{cases}
 [L_-(x),U(x)],&c<x<b_1,\\
 [0,U(x)],&b_1\le x<b_2,\\
 (0,U(x)],&b_2\le x<b_3,\\
@@ -17,8 +18,8 @@ The generated five-regime hull is
 [L_t(x),U(x)],&b_4\le x,
 \end{cases}
 \end{equation}
-with $\mathcal I^c_{mp}(Y)=\mathcal H^c_{mp}(Y)$ for $Y>c$ and
-$\mathcal I^c_{mp}(Y)=-\mathcal H^c_{mp}(-Y)$ for $Y<-c$.
+with $\Icond_{\mathrm{MP}}(Y)=\mathcal H^{\mathrm{sel}}_{\mathrm{MP}}(Y)$ for $Y>c$ and
+$\Icond_{\mathrm{MP}}(Y)=-\mathcal H^{\mathrm{sel}}_{\mathrm{MP}}(-Y)$ for $Y<-c$.
 The root functions $L_-$, $L_+$, $L_t$, and $U$ are evaluated by the validated
 conditional MP regime specification. The numerical transition values are
 emitted in the accompanying generated regime table.

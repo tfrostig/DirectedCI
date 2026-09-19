@@ -1,7 +1,7 @@
-generated_at_utc: 2026-07-24 08:08:02 UTC
-git_sha: cd799eaeebfd32435e0a64ce5bed56f4cc5532df
-git_status_dirty: FALSE
-package_tarball_sha256: 131e1e6429017862d25aa09f89bb698c476ea32c593044b1698fce59542f42fe
+generated_at_utc: 2026-08-08 16:22:26 UTC
+git_sha: f5046994f9badc74e212fcfdfb51de28d082575e
+git_status_dirty: TRUE
+package_tarball_sha256: 275f24e218b6f40875ba2f6cc025668b2d5f7786045058c3e4e205311de3fc01
 renv_lock_sha256: 59a62e7c7539ae049c67077c785e9803cd1f18de8b5446e5cec74ff5c4b7e2d7
 seeds: method=12345; fcr=20260722
 validation_grid: theta=-8:8 by 0.5; r=1,1.1,1.3,1.5,2; alpha=.01,.025,.05,.10; ct=qnorm(.95),qnorm(.975),3

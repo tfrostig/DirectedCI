@@ -14,8 +14,12 @@
 ^bug_investigation$
 ^context$
 ^figures_for_paper$
+^manuscript$
+^misc$
 ^papers$
+^reproducibility$
 ^simulations$
 ^standalone_.*\.R$
+^tmp$
 ^updated_figures_for_study$
 ^validation$

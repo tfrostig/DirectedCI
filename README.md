@@ -12,6 +12,17 @@ Direction-Preferring Confidence Intervals for Normal Means
 
 These methods are based on acceptance-region inversion. The acceptance regions and their exact inversions have nominal coverage. For backward compatibility, the public two-bound DP functions return the convex hull when an exact inversion is disconnected; that hull has at least nominal coverage and can be conservative. Validation artifacts report both representations.
 
+## Repository layout
+
+The repository supports two related uses without mixing their build paths:
+
+- `R/`, `man/`, `tests/`, and `vignettes/` contain the installable R package.
+- `reproducibility/` contains the data dictionary, machine-readable aggregate application data, and the manuscript reproduction entry point.
+- `Simulations and Figures/` contains the canonical simulation and figure scripts used by the manuscript workflow.
+- `validation/` contains numerical, mathematical, and manuscript-to-code validation artifacts.
+
+Start with [`reproducibility/README.md`](reproducibility/README.md) to reproduce the manuscript analyses. The reproducibility directories are excluded from the R package tarball through `.Rbuildignore`, so package installation remains lightweight.
+
 ## Installation
 
 The package is currently available via GitHub. Install using `devtools` or `remotes`:
@@ -143,11 +154,9 @@ All scalar inputs are validated. Conditional CI functions require finite `y` and
 
 ```r
 library(DirectedCI)
-library(metafor)
 
 # Load example data
-data(dat.konstantopoulos2011)
-dat <- dat.konstantopoulos2011
+dat <- metadat::dat.konstantopoulos2011
 
 # Select significant studies
 z_scores <- dat$yi / sqrt(dat$vi)
@@ -171,10 +180,11 @@ for (i in significant) {
 
 ## Vignette
 
-For a detailed example using the Konstantopoulos (2011) dataset, see the package vignette:
+For an introduction and a worked example using the Konstantopoulos (2011)
+dataset, see the package vignette:
 
 ```r
-vignette("example", package = "DirectedCI")
+vignette("getting-started", package = "DirectedCI")
 ```
 
 ## License

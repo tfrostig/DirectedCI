@@ -1,0 +1,230 @@
+---
+title: "Getting Started with DirectedCI"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Getting Started with DirectedCI}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(DirectedCI)
+```
+
+`DirectedCI` constructs confidence intervals for a normal location parameter
+when one direction has been chosen as scientifically preferable. The package
+provides direction-preferring (DP), modified Pratt (MP), and shortest
+intervals in two settings:
+
+- **Marginal intervals** apply without conditioning on a selection event.
+- **Conditional intervals** condition on observing a statistic outside a
+  two-sided selection threshold.
+
+This vignette introduces the public interface, explains the main choices, and
+then applies the methods to a selected family of study estimates.
+
+# Quick start
+
+Suppose an estimate is normally distributed with observed value `y = 3` and
+known standard error `sd = 1`. We use a 95% confidence level, prefer the
+positive direction, and set the acceptance-region inflation factor `r` to 1.3.
+
+```{r quick-start-inputs}
+y <- 3
+sd <- 1
+alpha <- 0.05
+ct <- qnorm(1 - alpha / 2)
+r <- 1.3
+direction <- "positive"
+```
+
+The same observation can be passed to all six user-facing functions. Because
+`abs(y / sd) > ct`, both marginal and conditional intervals are available.
+
+```{r quick-start-intervals}
+intervals <- rbind(
+  "Shortest marginal" = shortest_marginal_ci_wrapper(
+    y = y, sd = sd, alpha = alpha
+  ),
+  "Direction-preferring marginal" = direction_preferring_marginal_ci(
+    y = y, sd = sd, r = r, alpha = alpha, direction = direction
+  ),
+  "Modified Pratt marginal" = modified_pratt_marginal_ci(
+    y = y, sd = sd, r = r, alpha = alpha, direction = direction
+  ),
+  "Shortest conditional" = shortest_conditional_ci_wrapper(
+    y = y, sd = sd, ct = ct, alpha = alpha
+  ),
+  "Direction-preferring conditional" = direction_preferring_conditional_ci(
+    y = y, sd = sd, ct = ct, r = r, alpha = alpha,
+    direction = direction
+  ),
+  "Modified Pratt conditional" = modified_pratt_conditional_ci(
+    y = y, sd = sd, ct = ct, r = r, alpha = alpha,
+    direction = direction
+  )
+)
+colnames(intervals) <- c("Lower", "Upper")
+knitr::kable(intervals, digits = 3)
+```
+
+The marginal direction-preferring and shortest intervals coincide for this
+positive observation. This is expected in the preferred direction; the
+constructions differ more visibly for observations in the non-preferred
+direction. Direction preference is a tradeoff, not a promise that every
+realized interval will be shorter.
+
+By default, each function returns a numeric vector `c(lower, upper)`. Use
+`details = TRUE` when endpoint closure or sign determination matters. An open
+endpoint at zero is stored numerically as zero and distinguished by its closure
+flag.
+
+```{r endpoint-details}
+details <- direction_preferring_conditional_ci(
+  y = y, sd = sd, ct = ct, r = r, alpha = alpha,
+  direction = direction, details = TRUE
+)
+data.frame(
+  lower = details$lower,
+  upper = details$upper,
+  lower_closed = details$lower_closed,
+  upper_closed = details$upper_closed,
+  zero_included = details$zero_included,
+  sign_determination = details$sign_determination
+)
+```
+
+# Choosing an interval
+
+Choose the inferential setting before looking at the resulting interval.
+
+| Question | Recommended family |
+|:--|:--|
+| No selection event is being conditioned on | Marginal |
+| The estimate was selected because `abs(y / sd) > ct` | Conditional |
+| A symmetric reference interval is wanted | Shortest |
+| One direction was scientifically preferred in advance | Direction-preferring |
+| A sign-oriented asymmetric alternative is wanted | Modified Pratt |
+
+The conditional functions require `abs(y / sd) > ct` and stop otherwise. The
+threshold supplied as `ct` should match the threshold used for selection.
+
+The `direction` argument can be `"positive"` or `"negative"`. It should reflect
+the scientific objective rather than whichever sign was observed. The
+inflation factor satisfies `r` >= 1; larger values allow more asymmetry. Setting
+`r` to 1 recovers the corresponding shortest construction.
+
+# Worked example: modified school calendars
+
+The `metadat` package contains standardized mean differences and sampling
+variances from 56 studies of modified school calendars and student
+achievement. Positive estimates indicate higher achievement under the
+modified calendar. We therefore use the positive direction for this
+illustration.
+
+```{r case-study-data}
+dat <- metadat::dat.konstantopoulos2011
+effects <- data.frame(
+  study = dat$study,
+  estimate = dat$yi,
+  se = sqrt(dat$vi)
+)
+effects$z <- effects$estimate / effects$se
+
+selected <- effects[abs(effects$z) > ct, ]
+row.names(selected) <- NULL
+
+cat(nrow(selected), "of", nrow(effects), "studies pass the selection threshold.\n")
+knitr::kable(head(selected, 8), digits = 3)
+```
+
+For the selected family, the marginal intervals use the selected-fraction
+adjustment `alpha * R / m`, where `R` is the number selected and `m` is the
+family size. The conditional intervals instead use level `alpha` while
+conditioning on the selection event for each estimate.
+
+```{r selected-study-comparison}
+m <- nrow(effects)
+R <- nrow(selected)
+adjusted_alpha <- alpha * R / m
+worked <- selected[which(selected$estimate > 0)[1], ]
+
+worked_intervals <- rbind(
+  "FCR-adjusted marginal DP+" = direction_preferring_marginal_ci(
+    y = worked$estimate,
+    sd = worked$se,
+    r = r,
+    alpha = adjusted_alpha,
+    direction = direction
+  ),
+  "Conditional DP+" = direction_preferring_conditional_ci(
+    y = worked$estimate,
+    sd = worked$se,
+    ct = ct,
+    r = r,
+    alpha = alpha,
+    direction = direction
+  )
+)
+colnames(worked_intervals) <- c("Lower", "Upper")
+
+cat("Study", worked$study, "with z =", round(worked$z, 3), "\n")
+knitr::kable(worked_intervals, digits = 3)
+```
+
+The built-in comparison plot applies the same calculations to every selected
+study. Here `m` remains 56 and `R` is the number of displayed selected studies;
+these values determine the selected-fraction adjustment.
+
+```{r selected-family-plot, fig.width=10, fig.height=8, out.width="100%"}
+plot_ci_comparison(
+  estimates = selected$estimate,
+  se = selected$se,
+  names = paste("Study", selected$study),
+  alpha = alpha,
+  m = m,
+  R = R,
+  r = r,
+  ct = ct,
+  methods = c(
+    "by_standard", "by_dp", "by_mp",
+    "cond_standard", "cond_dp", "cond_mp"
+  ),
+  direction = direction,
+  show_facets = TRUE,
+  title = "Selected Modified-School-Calendar Studies",
+  xlab = "Standardized Mean Difference"
+)
+```
+
+The two panels answer different questions, so interval width alone should not
+determine which procedure is used. The marginal panel adjusts across the
+prespecified family of 56 estimates. The conditional panel provides coverage
+conditional on each estimate having passed the stated selection threshold.
+
+# Practical checklist
+
+Before constructing an interval:
+
+1. Specify the preferred direction from the scientific question.
+2. Decide whether inference is marginal or conditional on selection.
+3. If conditional, use the same `ct` that defined selection.
+4. Choose `r` >= 1 to represent the acceptable asymmetry.
+5. Request `details = TRUE` when open endpoints or sign determination matter.
+
+For additional help, see `?direction_preferring_marginal_ci`,
+`?direction_preferring_conditional_ci`, and `?plot_ci_comparison`.
+
+# References
+
+Benjamini, Y. and Yekutieli, D. (2005). False discovery rate-adjusted multiple
+confidence intervals for selected parameters. *Journal of the American
+Statistical Association*, 100(469), 71--81.
+<https://doi.org/10.1198/016214504000001907>
+
+Konstantopoulos, S. (2011). Fixed effects and variance components estimation in
+three-level meta-analysis. *Research Synthesis Methods*, 2(1), 61--76.
+<https://doi.org/10.1002/jrsm.35>

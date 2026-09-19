@@ -4,7 +4,7 @@ Title: Direction Preferring Confidence Intervals for Normal Means
 Version: 0.3.0
 Authors@R: c(
     person(
-      "Tzvi", "Frostig",
+      "Tzviel", "Frostig",
       email = "tfrostig@gmail.com",
       role = c("aut", "cre")
     )
@@ -15,17 +15,19 @@ Description: Implements direction-preferring confidence intervals for location
     modified Pratt, and shortest. The methods are based on acceptance region
     inversion. Exact acceptance-region inversions have nominal coverage;
     compatible two-bound interval hulls can be conservative when the exact
-    inversion is disconnected.
+    inversion is disconnected. The modified Pratt constructions follow
+    Benjamini, Hochberg and Stark (1998) <doi:10.1080/01621459.1998.10474112>
+    and Weinstein, Fithian and Benjamini (2013)
+    <doi:10.1080/01621459.2012.737740>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Imports:
     stats,
     utils
 Suggests:
-    dplyr,
     ggplot2,
     knitr,
-    metafor,
+    metadat,
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

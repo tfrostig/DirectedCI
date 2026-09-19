@@ -66,7 +66,13 @@ mp_conditional_ar <- function(theta, ct = qnorm(0.975), r = 1.3, alpha = 0.05) {
 #'
 #' Computes the Modified Pratt CI for a normal mean conditional on significance.
 #' Based on "Selection Adjusted Confidence Intervals with More Power to
-#' Determine the Sign" by Weinstein, Fithian, and Benjamini (JASA 2012).
+#' Determine the Sign" by Weinstein, Fithian, and Benjamini (2013).
+#'
+#' @references
+#' Weinstein A, Fithian W, Benjamini Y (2013). "Selection Adjusted Confidence
+#' Intervals with More Power to Determine the Sign." *Journal of the American
+#' Statistical Association*, 108(501), 165--176.
+#' \doi{10.1080/01621459.2012.737740}
 #'
 #' @param y Numeric. Observed test statistic (on Z-scale). Must satisfy |y| > ct.
 #' @param ct Numeric > 0. Critical value. Default qnorm(0.975).

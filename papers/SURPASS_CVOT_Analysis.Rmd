@@ -95,7 +95,7 @@ kable(diff_endpoints %>% select(name, estimate, CI_lower, CI_upper, z_stat, sign
 alpha <- 0.05
 ct <- qnorm(1 - alpha / 2)
 r <- 1.3
-m <- nrow(ratio_endpoints) + nrow(diff_endpoints)
+m <- sum(ratio_endpoints$name != "MACE-3 (Primary)") + nrow(diff_endpoints)
 R <- sum(ratio_endpoints$significant) + sum(diff_endpoints$significant)
 by_alpha <- (R / m) * alpha
 

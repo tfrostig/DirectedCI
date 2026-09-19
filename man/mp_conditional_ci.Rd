@@ -32,10 +32,16 @@ Numeric bounds, or a topology-aware list when `details = TRUE`.
 \description{
 Computes the Modified Pratt CI for a normal mean conditional on significance.
 Based on "Selection Adjusted Confidence Intervals with More Power to
-Determine the Sign" by Weinstein, Fithian, and Benjamini (JASA 2012).
+Determine the Sign" by Weinstein, Fithian, and Benjamini (2013).
 }
 \examples{
 mp_conditional_ci(y = 2.5, ct = qnorm(0.975), r = 1.3, alpha = 0.05)
 mp_conditional_ci(y = -2.5, ct = qnorm(0.975), r = 1.3, alpha = 0.05)
 
+}
+\references{
+Weinstein A, Fithian W, Benjamini Y (2013). "Selection Adjusted Confidence
+Intervals with More Power to Determine the Sign." *Journal of the American
+Statistical Association*, 108(501), 165--176.
+\doi{10.1080/01621459.2012.737740}
 }

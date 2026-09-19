@@ -1,7 +1,7 @@
 When $b_1<b_2<b_3<-c<c<b_4<b_5$ (including the manuscript's
 default parameters), the validated convex hull has seven regimes:
 \begin{equation} \label{eq:spcmp_CI}
-\mathcal I^c_{pp,+}(y;r,\alpha)=\begin{cases}
+\Icond_{\DPp}(y;r,\alpha,c)=\begin{cases}
 [S_-(y),S_+(y)],&y<b_1,\\
 [S_-(y),D_+(y)],&b_1\le y<b_2,\\
 [S_-(y),0],&b_2\le y<b_3,\\
@@ -12,8 +12,8 @@ default parameters), the validated convex hull has seven regimes:
 \end{cases}
 \end{equation}
 Here $[S_-(y),S_+(y)]$ is the shortest conditional CI and, writing
-$a_-(\theta;r)=\min\mathcal A^c_{pp,+}(\theta;r)$ and
-$a_+(\theta;r)=\max\mathcal A^c_{pp,+}(\theta;r)$,
+$a_-(\theta;r)=\min\Acond_{\DPp}(\theta;r,\alpha,c)$ and
+$a_+(\theta;r)=\max\Acond_{\DPp}(\theta;r,\alpha,c)$,
 $D_+(y)$ is the largest root of $a_-(\theta;r)=y$ on
 $[\theta_r,0]$ and $D_-(y)$ is the smallest root of
 $a_+(\theta;r)=y$ on $[\theta_r,0]$.
@@ -24,4 +24,4 @@ where $\theta_r=-\widetilde\theta_1$. The endpoint at zero is
 closed on the negative side and at $y=b_4$, and open for
 $b_4<y\le b_5$. If these transitions are not ordered, the interval
 is defined and evaluated directly as the convex hull of
-$\{\theta:y\in\mathcal A^c_{pp,+}(\theta;r)\}$.
+$\{\theta:y\in\Acond_{\DPp}(\theta;r,\alpha,c)\}$.

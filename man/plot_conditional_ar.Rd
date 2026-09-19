@@ -2,7 +2,7 @@
 % Please edit documentation in R/plotting.R
 \name{plot_conditional_ar}
 \alias{plot_conditional_ar}
-\title{Plotting Functions for DirectedCI}
+\title{Plot Conditional Acceptance Region}
 \usage{
 plot_conditional_ar(
   ct,
@@ -34,14 +34,11 @@ plot_conditional_ar(
 A ggplot2 object.
 }
 \description{
-Visualization utilities for acceptance regions and confidence intervals.
-Plot Conditional Acceptance Region
-
 Creates a plot showing the acceptance region envelope as a function of theta.
 }
 \examples{
-\dontrun{
-plot_conditional_ar(ct = qnorm(0.975), r = 1.3, type = "dp")
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  plot_conditional_ar(ct = qnorm(0.975), r = 1.3, type = "dp")
 }
 
 }

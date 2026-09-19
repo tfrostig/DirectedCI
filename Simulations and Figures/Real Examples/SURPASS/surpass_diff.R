@@ -1,6 +1,6 @@
 ## SURPASS-CVOT — difference endpoints, two-facet forest plot mirroring the
-## ratio-endpoints layout. Adjustment uses m=13 total endpoints (ratio + diff)
-## with R=8 selected across both, so by_alpha = 8/13 * 0.05.  The conditional
+## ratio-endpoints layout. Adjustment uses m=12 secondary endpoints (ratio + diff)
+## with R=8 selected across both, so by_alpha = 8/12 * 0.05.  The conditional
 ## CIs do not depend on m / R.
 ## Output: surpass_diff_forest.pdf
 
@@ -14,22 +14,17 @@ source("../../_shared/colors.R")
 source("../../_shared/theme.R")
 source("../../_shared/forest_plot.R")
 
-diff_endpoints <- data.frame(
-  name        = c("HbA1c Change (36 mo)", "Body Weight Change (36 mo)",
-                  "Triglycerides Change (24 mo)", "Systolic BP Change (36 mo)",
-                  "eGFR Change (36 mo)",  "LDL Cholesterol Change (24 mo)"),
-  estimate    = c(-0.78, -6.8, -15.6, -2.1, 3.17, 1.3),
-  CI_lower    = c(-0.84, -7.1, -16.9, -2.6, 2.09, -0.2),
-  CI_upper    = c(-0.72, -6.5, -14.3, -1.5, 4.26, 2.8),
-  pref_neg    = c(TRUE,  TRUE, TRUE,  TRUE, FALSE, TRUE),
-  stringsAsFactors = FALSE
+diff_endpoints <- read.csv(
+  "../../../reproducibility/data/surpass_cvot_difference_endpoints.csv",
+  stringsAsFactors = FALSE,
+  check.names = FALSE
 )
 diff_endpoints$SE     <- (diff_endpoints$CI_upper - diff_endpoints$CI_lower) / (2 * qnorm(0.975))
 diff_endpoints$z_stat <- diff_endpoints$estimate / diff_endpoints$SE
 
 alpha    <- 0.05
 ct       <- qnorm(1 - alpha / 2)
-m        <- 13            # total endpoints across ratio + difference
+m        <- 12            # total secondary endpoints across ratio + difference
 R        <- 8             # total selected across ratio + difference
 by_alpha <- (R / m) * alpha
 r        <- 1.3

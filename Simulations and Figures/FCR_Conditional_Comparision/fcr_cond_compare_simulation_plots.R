@@ -127,7 +127,10 @@ appendix <- function(p_val) {
     mutate(
       type    = factor(type,    levels = type_lvls),
       setting = factor(setting, levels = sett_lvls),
-      pi_1    = factor(paste0(100 * pi_1, "% non-null")),
+      pi_1    = factor(
+        paste0(100 * pi_1, "% non-null"),
+        levels = paste0(c(5, 10, 20, 50), "% non-null")
+      ),
       metric_label = factor(case_when(
         metric == "mFCR"       ~ "mFCR",
         metric == "FCR"        ~ "FCR",

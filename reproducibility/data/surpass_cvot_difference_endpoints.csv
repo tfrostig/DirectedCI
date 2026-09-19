@@ -1,0 +1,7 @@
+name,estimate,CI_lower,CI_upper,pref_neg,source_doi
+HbA1c Change (36 mo),-0.78,-0.84,-0.72,TRUE,10.1056/NEJMoa2505928
+Body Weight Change (36 mo),-6.8,-7.1,-6.5,TRUE,10.1056/NEJMoa2505928
+Triglycerides Change (24 mo),-15.6,-16.9,-14.3,TRUE,10.1056/NEJMoa2505928
+Systolic BP Change (36 mo),-2.1,-2.6,-1.5,TRUE,10.1056/NEJMoa2505928
+eGFR Change (36 mo),3.17,2.09,4.26,FALSE,10.1056/NEJMoa2505928
+LDL Cholesterol Change (24 mo),1.3,-0.2,2.8,TRUE,10.1056/NEJMoa2505928
