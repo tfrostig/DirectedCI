@@ -220,7 +220,9 @@ copy_manuscript_assets <- function(output_dir) {
     fcr_comparison = "Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined.pdf",
     fcr_appendix_m20 = "Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m20.pdf",
     fcr_appendix_m50 = "Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m50.pdf",
-    one_sided = "updated_figures_for_study/one_sided_selection.pdf",
+    one_sided = "Simulations and Figures/Explanatory/one_sided_selection.pdf",
+    gwas = "Simulations and Figures/Real Examples/GWAS/gwas_example.pdf",
+    surpass_diff = "Simulations and Figures/Real Examples/SURPASS/surpass_diff_forest.pdf",
     surpass = "Simulations and Figures/Real Examples/SURPASS/surpass_forest.pdf"
   )
   target <- file.path(output_dir, "manuscript_assets")

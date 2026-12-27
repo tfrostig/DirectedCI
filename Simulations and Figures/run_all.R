@@ -1,19 +1,19 @@
 ## Orchestrator — runs every per-figure script in order.
 ##
 ## Globals (set BEFORE sourcing this file):
-##   FIGURE_MODE  "fast" (default) | "slow"   — fast mode shrinks heavy sims
-##   STAGE        "all"  (default) | "sim"    — run only data/sim scripts
-##                                | "plot"   — run only plot scripts (uses cached RDS)
+##   FIGURE_MODE  "fast" | "slow" (default)   — fast mode shrinks heavy sims
+##   STAGE        "all"            | "sim"    — run only data/sim scripts
+##                                | "plot" (default) — run only plot scripts (uses cached RDS)
 ##
 ## Usage from package root:
 ##   source("Simulations and Figures/run_all.R")
 ##   STAGE <- "plot"; source("Simulations and Figures/run_all.R")
 ##
 ## CLI:
-##   Rscript -e "FIGURE_MODE <- 'fast'; STAGE <- 'all'; source('Simulations and Figures/run_all.R')"
+##   Rscript reproducibility/run_reproduction.R fast all
 
-if (!exists("FIGURE_MODE")) FIGURE_MODE <- "fast"
-if (!exists("STAGE"))       STAGE       <- "all"
+if (!exists("FIGURE_MODE")) FIGURE_MODE <- "slow"
+if (!exists("STAGE"))       STAGE       <- "plot"
 stopifnot(STAGE %in% c("all", "sim", "plot"))
 
 # stage = "sim"  → script runs simulation, writes RDS/CSV
@@ -25,13 +25,14 @@ scripts <- list(
   list(folder = "Explanatory",                  file = "03_determining_r_l.R",             stage = "both"),
   list(folder = "Explanatory",                  file = "04_equivariant_vs_non_equivariant.R", stage = "both"),
   list(folder = "Explanatory",                  file = "05_diff_dp_vs_quantile.R",         stage = "both"),
-  list(folder = "Explanatory",                  file = "06_fcr_cond_len_min_effect.R",     stage = "plot"),
+  list(folder = "Explanatory",                  file = "07_one_sided_selection.R",     stage = "both"),
   list(folder = "Method_Comparison_Over_Theta", file = "method_summary_data.R",            stage = "sim"),
   list(folder = "Method_Comparison_Over_Theta", file = "method_summary_plot.R",            stage = "plot"),
   list(folder = "BY_vs_Conditional_Envelope",   file = "by_vs_conditional_data.R",         stage = "sim"),
   list(folder = "BY_vs_Conditional_Envelope",   file = "by_vs_conditional_plot.R",         stage = "plot"),
   list(folder = "FCR_Conditional_Comparision",  file = "fcr_simulation.R",                 stage = "sim"),
   list(folder = "FCR_Conditional_Comparision",  file = "fcr_cond_compare_simulation_plots.R", stage = "plot"),
+  list(folder = "Explanatory",                  file = "06_fcr_cond_len_min_effect.R",     stage = "plot"),
   list(folder = "Real Examples/Manson",         file = "01_by_adjusted.R",                 stage = "both"),
   list(folder = "Real Examples/Manson",         file = "02_fcr_and_conditional.R",         stage = "both"),
   list(folder = "Real Examples/SURPASS",        file = "surpass.R",                        stage = "both"),

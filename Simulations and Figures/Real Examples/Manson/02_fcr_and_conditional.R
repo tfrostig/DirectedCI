@@ -31,6 +31,8 @@ ci_long <- compute_two_facet_long(
     label = factor(label, levels = label_order)
   )
 
+write.csv(ci_long, "vital_intervals.csv", row.names = FALSE)
+
 p <- forest_two_facet(ci_long, dp_label = "DP-",
                       ref_line = 1,
                       x_label  = "Hazard Ratio",

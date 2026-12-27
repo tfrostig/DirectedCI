@@ -59,10 +59,14 @@ test_that("MP conditional root bracketing covers the regression point", {
                0.99, tolerance = 1e-10)
 })
 
+validation_manuscript <- function() {
+  root <- testthat::test_path("..", "..")
+  local <- file.path(root, "manuscript", "Conditional_Confidence_Intervals", "mainJAJA_revised.tex")
+  if (file.exists(local)) local else file.path(root, "context", "manuscript.MD")
+}
+
 test_that("active manuscript text has no inconsistent epsilon literals", {
-  path <- testthat::test_path("..", "..", "manuscript",
-                             "Conditional_Confidence_Intervals",
-                             "mainJAJA_revised.tex")
+  path <- validation_manuscript()
   skip_if_not(file.exists(path))
   active <- paste(sub("%.*$", "", readLines(path, warn = FALSE)), collapse = "\n")
   forbidden <- c("2\\.4\\s*(?:\\\\cdot|×)\\s*10",
@@ -73,25 +77,27 @@ test_that("active manuscript text has no inconsistent epsilon literals", {
 
 test_that("generated equations use unambiguous selected-support notation", {
   root <- testthat::test_path("..", "..")
-  manuscript <- file.path(root, "manuscript", "Conditional_Confidence_Intervals",
-                          "mainJAJA_revised.tex")
   marginal <- file.path(root, "validation", "generated", "mp_marginal_equations.tex")
   conditional <- file.path(root, "validation", "generated", "mp_conditional_equations.tex")
-  skip_if_not(all(file.exists(c(manuscript, marginal, conditional))))
-  active <- paste(sub("%.*$", "", readLines(manuscript, warn = FALSE)), collapse = "\n")
-  expect_match(active, "\\\\label\\{eq:ci_mp\\}")
-  expect_match(active, "\\\\label\\{eq:ci_cmp\\}")
+  skip_if_not(all(file.exists(c(marginal, conditional))))
   expect_match(paste(readLines(marginal), collapse = "\n"), "eq:ci_mp")
   expect_match(paste(readLines(conditional), collapse = "\n"), "eq:ci_cmp")
-  expect_false(grepl("\\\\pp|\\\\mathcal [IA]\\^c", active))
   expect_match(paste(readLines(conditional), collapse = "\n"),
                "\\\\(?:Icond|Acond)|\\\\mathcal H\\^\\{\\\\mathrm\\{sel\\}\\}")
 })
 
+test_that("private manuscript uses the generated equation labels", {
+  manuscript <- validation_manuscript()
+  skip_if_not(file.exists(manuscript) && basename(manuscript) == "mainJAJA_revised.tex")
+  active <- paste(sub("%.*$", "", readLines(manuscript, warn = FALSE)), collapse = "\n")
+  expect_match(active, "\\\\label\\{eq:ci_mp\\}")
+  expect_match(active, "\\\\label\\{eq:ci_cmp\\}")
+  expect_false(grepl("\\\\pp|\\\\mathcal [IA]\\^c", active))
+})
+
 test_that("manuscript registry covers every active equation, figure, and table", {
   root <- testthat::test_path("..", "..")
-  manuscript <- file.path(root, "manuscript", "Conditional_Confidence_Intervals",
-                          "mainJAJA_revised.tex")
+  manuscript <- validation_manuscript()
   registry_path <- file.path(root, "validation", "generated",
                              "manuscript_code_map.csv")
   skip_if_not(all(file.exists(c(manuscript, registry_path))))

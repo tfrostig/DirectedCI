@@ -22,3 +22,19 @@ theme_paper <- function(base_size = 14) {
       legend.margin    = ggplot2::margin(t = 4)
     )
 }
+
+label_panels <- function(plot) {
+  table <- ggplot2::ggplotGrob(plot)
+  panels <- table$layout[grepl("^panel-", table$layout$name), ]
+  panels <- panels[order(panels$t, panels$l), ]
+  stopifnot(nrow(panels) > 1, nrow(panels) <= length(LETTERS))
+  for (row in rev(unique(panels$t))) {
+    table <- gtable::gtable_add_rows(table, grid::unit(13, "pt"), pos = row - 1L)
+    for (i in which(panels$t == row)) {
+      label <- grid::textGrob(LETTERS[i], x = 0, just = "left",
+                              gp = grid::gpar(fontface = "bold", fontsize = 11))
+      table <- gtable::gtable_add_grob(table, label, t = row, l = panels$l[i])
+    }
+  }
+  table
+}

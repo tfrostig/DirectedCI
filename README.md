@@ -21,7 +21,7 @@ The repository supports two related uses without mixing their build paths:
 - `Simulations and Figures/` contains the canonical simulation and figure scripts used by the manuscript workflow.
 - `validation/` contains numerical, mathematical, and manuscript-to-code validation artifacts.
 
-Start with [`reproducibility/README.md`](reproducibility/README.md) to reproduce the manuscript analyses. The reproducibility directories are excluded from the R package tarball through `.Rbuildignore`, so package installation remains lightweight.
+The post-v0.3.0 development revision preserves open endpoints in the simulation scores and revises the application analyses. The files in `context/` and `papers/` are historical. Start with [`reproducibility/README.md`](reproducibility/README.md) to reproduce the manuscript analyses. The reproducibility directories are excluded from the R package tarball through `.Rbuildignore`, so package installation remains lightweight.
 
 ## Installation
 

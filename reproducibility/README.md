@@ -15,6 +15,8 @@ The corresponding machine-readable files are:
 - `data/surpass_cvot_ratio_endpoints.csv`
 - `data/surpass_cvot_difference_endpoints.csv`
 
+The GWAS example uses the 14 published summary records in `Simulations and Figures/Real Examples/GWAS/gwas_heart.csv` (Aouizerat et al., https://doi.org/10.1186/1471-2261-11-29). We use the two-sided absolute threshold `qnorm(1 - 0.05/(2*319222))` with 14 selections. This is an illustration using selected estimates. The unselected test statistics are unavailable.
+
 The CSV files reproduce the aggregate values used by the canonical application scripts under `Simulations and Figures/Real Examples/`.
 
 ## Data dictionary
@@ -42,54 +44,36 @@ The CSV files reproduce the aggregate values used by the canonical application s
 - `pref_neg`: whether lower values define the prespecified preferred direction.
 - `source_doi`: DOI of the source publication.
 
-## Software environment
+## Reproduce the paper
 
-The package metadata are in `DESCRIPTION`; the complete development and manuscript environment, including `dplyr`, `tidyr`, `ggplot2`, and `ggh4x`, is recorded in `renv.lock`. From the repository root, restore that environment before reproducing manuscript figures:
-
-```r
-install.packages("renv")
-renv::restore()
-```
-
-Install the local package before running the manuscript workflow:
+Use the full repository at the revision cited by the paper. Release v0.3.0 predates the endpoint corrections. The corrected development package is 0.3.0.9000. Restore the environment from the repository root, then install the local package and run the checks. In R, install renv if needed and run `renv::restore()`.
 
 ```sh
 R CMD INSTALL .
-```
-
-## Reproduction workflow
-
-Run the fast workflow from the repository root:
-
-```sh
 Rscript reproducibility/check_data.R
-Rscript reproducibility/run_reproduction.R fast all
-```
-
-The first command validates the aggregate inputs. The second runs every canonical figure script and writes `validation/generated/reproduction_results.csv`. Use `slow` instead of `fast` for the full simulation settings. Use `plot` instead of `all` to regenerate figures from the included cached simulation results without rerunning the simulations:
-
-```sh
-Rscript reproducibility/run_reproduction.R fast plot
-```
-
-Numerical and mathematical validation can be run separately:
-
-```sh
+Rscript reproducibility/run_reproduction.R slow plot
+Rscript reproducibility/check_results.R
+Rscript -e 'testthat::test_local(".")'
 Rscript validation/run_validation.R
 ```
 
-Package tests and a CRAN-style package check are run with:
+The plot command regenerates the 16 paper figures from the checked-in simulation results, recomputes all applications and writes their CSVs next to the corresponding scripts. The numerical validation command also refreshes the copies under `validation/generated/manuscript_assets`. The legacy equation registry uses the earlier manuscript snapshot in `context`. For the current figure list use [the figure map](figures.md). The older notebooks, `_legacy` scripts and `simulation_result_100.csv` are historical only.
+
+For a complete simulation run use the following commands. This replaces cached results. The default worker count is four, with serial execution on Windows. Set DIRECTEDCI_CORES to change it. The FCR simulation preserves eight random streams regardless of the worker count. Exact draws can depend on the numerical libraries used for the multivariate normal decomposition.
 
 ```sh
-Rscript -e 'testthat::test_local(".")'
-R CMD build .
-R CMD check --as-cran DirectedCI_0.3.0.tar.gz
+Rscript reproducibility/run_reproduction.R slow all
+Rscript reproducibility/check_results.R
 ```
 
-## Expected outputs
+For a smoke test, `Rscript reproducibility/run_reproduction.R fast all` runs small simulations under `tmp/fast-reproduction`. These estimates are unsuitable for inference. The full-result checks use the production caches.
 
-The figure scripts write PDFs within their respective directories under `Simulations and Figures/`. Cached simulation results are included so that the plot-only workflow does not require a long simulation run. Validation outputs and checksums are stored under `validation/generated/`.
+## Interpretation
 
-## Licensing and citation
+- For each interval, equality at an open endpoint is a miss. A lower limit of zero gives a weak positive determination and gives a strict one only if zero is excluded. Reverse the signs for a negative determination.
+- FCR averages per-replicate error proportions, with zero for empty selections. mFCR divides total misses by total selections. Its standard error uses the replicate-level ratio influence function.
+- WSD and SSD average the weak and strict correct-sign fractions among selected nonzero coordinates within eligible replicates. The signed minimum is the point of the interval closure nearest zero. Null-only settings have no sign rate.
+- VITAL and SURPASS-CVOT use log-width standard errors for ratio estimates and ordinary widths for differences. The SURPASS files give both the reconstruction from rounded estimates (8 of 12) and exclusion based on printed limits (7 of 12). Both omit the primary outcome. The conditional intervals are computed only for retained endpoints.
+- Table S1 comes from `gwas_summary.csv` in the GWAS folder. The strict count uses zero membership, while the column named above counts positive numerical lower limits. The old cutoff sensitivity uses `gwas_previous_cutoff.csv`.
 
-The DirectedCI code is distributed under the MIT license. The source publications retain their respective rights. Users of these aggregate values should cite the original VITAL and SURPASS-CVOT publications listed above.
+The code is distributed under the MIT licence. Cite the primary reports when using their aggregate data.

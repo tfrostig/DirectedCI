@@ -87,7 +87,7 @@ p_diff <- ar_diff %>%
   ggplot(aes(x = thetas, y = difference, color = Bound)) +
   geom_line(linewidth = 1) +
   geom_hline(yintercept = 0, linetype = "dashed") +
-  xlim(c(-1, 0.5)) +
+  coord_cartesian(xlim = c(-1, 0.5)) +
   xlab(expression(theta)) +
   ylab(expression("Difference (" * r * " fixed - " * epsilon * " fixed)")) +
   scale_color_manual(values = c("Lower Bound Diff" = "#E69F00",

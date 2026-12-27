@@ -159,13 +159,14 @@ refine_membership_boundary <- function(predicate, left, right, left_value) {
     midpoint <- (left + right) / 2
     if (predicate(midpoint) == left_value) left <- midpoint else right <- midpoint
   }
+  if (left == 0 || right == 0) return(0)
   (left + right) / 2
 }
 
 ar_inversion_grid <- function(y, ar_function, limit, grid_size,
                               seed_points = numeric()) {
   grid <- sort(unique(c(seq(-limit, limit, length.out = grid_size),
-                        seed_points)))
+                        0, seed_points)))
   predicate <- function(theta) ar_contains_observation(ar_function(theta)$ar, y)
   accepted <- vapply(grid, predicate, logical(1))
   list(grid = grid, accepted = accepted, predicate = predicate)
@@ -183,14 +184,15 @@ invert_ar_hull <- function(y, ar_function, grid_size = 801,
   indices <- which(scan$accepted)
   if (!length(indices)) stop("Acceptance-region inversion is empty.")
   first <- indices[1]; last <- tail(indices, 1)
+  if (first == 1 || last == length(scan$grid)) stop("Inversion endpoints not bracketed.")
   lower <- refine_membership_boundary(scan$predicate,
     scan$grid[first - 1], scan$grid[first], FALSE)
   upper <- refine_membership_boundary(scan$predicate,
     scan$grid[last], scan$grid[last + 1], TRUE)
   zero_member <- ar_contains_observation(ar_function(0)$ar, y)
   new_ci_details(lower, upper,
-    lower_closed = abs(lower) > 1e-7 || zero_member,
-    upper_closed = abs(upper) > 1e-7 || zero_member)
+    lower_closed = lower != 0 || zero_member,
+    upper_closed = upper != 0 || zero_member)
 }
 
 #' @importFrom stats dnorm optimize pnorm qnorm uniroot

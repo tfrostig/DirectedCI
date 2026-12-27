@@ -1,4 +1,4 @@
-## Explanatory subfigure: Length + Minimal Effect Size from the FCR/Conditional
+## Explanatory subfigure: Length + Signed minimum from the FCR/Conditional
 ## simulation. A 2-panel slice of fcr_cond_compare_combined.pdf for the paper's
 ## explanatory section.
 ##
@@ -40,8 +40,8 @@ long <- values %>% left_join(ses, by = c(id_cols, "metric")) %>%
 type_lvls <- c("Standard", "DP+", "MP")
 sett_lvls <- c("BY Adjusted", "Conditional")
 pi_keep   <- c(0.05, 0.5)
-label_pi  <- c("0.05" = "Sparse: 5% non-null",
-               "0.5"  = "Dense: 50% non-null")
+label_pi  <- c("0.05" = "Sparse: 5% assigned",
+               "0.5"  = "Dense: 50% assigned")
 
 d <- long %>%
   filter(metric %in% metric_cols, rho == 0.7, p == 20,
@@ -53,11 +53,11 @@ d <- long %>%
                      labels  = label_pi[as.character(pi_keep)]),
     metric_label = factor(case_when(
       metric == "Length"     ~ "Length",
-      metric == "min_effect" ~ "Minimal Effect Size"
-    ), levels = c("Length", "Minimal Effect Size"))
+      metric == "min_effect" ~ "Signed minimum"
+    ), levels = c("Length", "Signed minimum"))
   )
 
-fcr_colors <- c("Standard" = "#d7191c", "DP+" = "#2b83ba", "MP" = "#abdda4")
+fcr_colors <- c("Standard" = "#d7191c", "DP+" = "#2b83ba", "MP" = "#18835a")
 fcr_lt     <- c("Conditional" = "solid", "BY Adjusted" = "twodash")
 
 p <- ggplot(d, aes(x = snr, y = value, color = type,

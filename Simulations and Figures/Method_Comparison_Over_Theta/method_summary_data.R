@@ -1,107 +1,43 @@
-## Method-comparison simulation: replicate-level CI metrics across θ.
-## Saves long data + per-θ summary (mean ± SE) to RDS.
-##
-## Output: method_summary_results.rds (list with $replicates, $summary)
-
-if (!exists("FIGURE_MODE")) FIGURE_MODE <- "slow"
-
-suppressMessages({
-  library(DirectedCI)
-  library(dplyr); library(tidyr)
-})
-source("../_shared/generate.R")
-
-l_1_finder_right_of_crit <- getFromNamespace("l_1_finder_right_of_crit", "DirectedCI")
-
+library(DirectedCI)
+library(dplyr)
+source("../_shared/interval_metrics.R", local = TRUE)
+fast <- exists("FIGURE_MODE") && FIGURE_MODE == "fast"
+n_iter <- if (fast) 50 else 1000
+mu_grid <- if (fast) seq(-3, 3, 0.5) else seq(-4, 4, 0.05)
+ct <- 1.96
 alpha <- 0.05
-ct    <- 1.96
-eps   <- 1e-16
-
-if (FIGURE_MODE == "fast") {
-  n_iter   <- 50
-  mu_grid  <- seq(-3, 3, 0.5)
-} else {
-  n_iter   <- 1000
-  mu_grid  <- seq(-4, 4, 0.05)
-}
-
 set.seed(12345)
-mus_all <- rep(mu_grid, n_iter)
-N       <- length(mus_all)
+mus <- rep(mu_grid, n_iter)
+x <- mus + rnorm(length(mus))
+ys <- vapply(mus, function(mu) quantile_tn_outer(runif(1), mu = mu, b = ct), numeric(1))
 
-x  <- mus_all + rnorm(N)
-ys <- vapply(mus_all,
-             function(mu) quantile_tn_outer(runif(1), mu = mu, b = ct),
-             numeric(1))
-
-shortest_ar  <- shortest_conditional_ar(0, ct, alpha)
-closed_mp_neg <- c(min(shortest_ar$ar, na.rm = TRUE),
-                   l_1_finder_right_of_crit(0, 1.3, ct, alpha)[1])
-closed_mp_pos <- sort(-closed_mp_neg)
-closed_pp_neg <- c(-l_1_finder_right_of_crit(0, 1.3, ct, alpha)[2],
-                   min(shortest_ar$ar, na.rm = TRUE))
-
-ci_un_c <- generate_ci(ys, "Standard",
-                       function(y) shortest_conditional_ci(y, ct = ct, alpha = alpha))
-ci_mp_c <- generate_ci(ys, "MP",
-                       function(y) mp_conditional_ci(y, ct = ct, r = 1.3, alpha = alpha)) %>%
-  mutate(upper = ifelse(upper == 0 & !(y > closed_mp_neg[1] & y < closed_mp_neg[2]),
-                        upper - eps, upper),
-         lower = ifelse(lower == 0 & !(y > closed_mp_pos[1] & y < closed_mp_pos[2]),
-                        lower + eps, lower))
-ci_dp_c <- generate_ci(ys, "DP+",
-                       function(y) dp_conditional_ci(y, ct = ct, r = 1.3, alpha = alpha)) %>%
-  mutate(upper = ifelse(upper == 0 & !(y > closed_pp_neg[1] & y < closed_pp_neg[2]),
-                        upper - eps, upper),
-         lower = ifelse(lower == 0, lower + eps, lower))
-
-ci_un_m <- generate_ci(x, "Standard",
-                       function(mu) c(mu + qnorm(alpha / 2), mu - qnorm(alpha / 2)))
-ci_mp_m <- generate_ci(x, "MP",
-                       function(mu) mp_marginal_ci(mu, r = 1.3, alpha = alpha))
-ci_dp_m <- generate_ci(x, "DP+",
-                       function(mu) dp_marginal_ci(mu, r_l = 1.3, alpha = alpha))
-
-attach_mus <- function(ci_df, mus_vec, setting) {
-  ci_df %>% rename(Y = y) %>% mutate(Mus = mus_vec, setting = setting)
+run_chunk <- function(index) {
+  mu <- mus[index]
+  evaluate <- function(method, conditional) {
+    y <- if (conditional) ys[index] else x[index]
+    ci <- interval_batch(y, alpha, method, if (conditional) ct)
+    s <- interval_scores(ci, mu)
+    data.frame(Mus = mu, Y = y, type = method, ci,
+               setting = if (conditional) "Conditional" else "Marginal",
+               WSD = as.numeric(s$weak), SSD = as.numeric(s$strict),
+               length = s$len, minimal_effect = s$minimum, missed = s$miss)
+  }
+  run_method <- function(method) rbind(evaluate(method, FALSE), evaluate(method, TRUE))
+  result <- do.call(rbind, lapply(c("Standard", "MP", "DP+"), run_method))
+  message("Completed through observation ", max(index))
+  result
 }
 
-cond_cis <- bind_rows(
-  attach_mus(ci_un_c, mus_all, "Conditional"),
-  attach_mus(ci_mp_c, mus_all, "Conditional"),
-  attach_mus(ci_dp_c, mus_all, "Conditional")
-)
-marg_cis <- bind_rows(
-  attach_mus(ci_un_m, mus_all, "Marginal"),
-  attach_mus(ci_mp_m, mus_all, "Marginal"),
-  attach_mus(ci_dp_m, mus_all, "Marginal")
-)
-all_cis  <- bind_rows(marg_cis, cond_cis)
-
-# Per-replicate metrics
-metrics <- all_cis %>%
-  mutate(
-    WSD              = (upper <= 0 & Mus < 0) | (lower >= 0 & Mus > 0),
-    length           = upper - lower,
-    minimal_effect   = (lower > 0) * lower + (upper < 0) * upper
-  ) %>%
-  pivot_longer(cols = c(WSD, length, minimal_effect),
-               names_to = "metric", values_to = "value") %>%
-  mutate(metric_label = case_when(
-    metric == "WSD"            ~ "Probability of Sign Determination",
-    metric == "length"         ~ "Length",
-    metric == "minimal_effect" ~ "Minimal Effect Estimate"
-  ))
-
-summary_df <- metrics %>%
-  group_by(Mus, metric_label, type, setting) %>%
-  summarise(
-    mean_v = mean(value, na.rm = TRUE),
-    se_v   = sd(value,   na.rm = TRUE) / sqrt(sum(!is.na(value))),
-    .groups = "drop"
-  )
-
-saveRDS(list(replicates = metrics, summary = summary_df),
-        "method_summary_results.rds")
-cat("Wrote method_summary_results.rds  (FIGURE_MODE=", FIGURE_MODE,
-    ", n_iter=", n_iter, ", n_grid=", length(mu_grid), ")\n", sep = "")
+indices <- seq_along(mus)
+replicates <- compute_batches(split(indices, ceiling(indices / 2000)), run_chunk)
+stopifnot(nrow(replicates) == length(mus) * 6, !anyNA(replicates))
+replicates[replicates$Mus == 0, c("WSD", "SSD")] <- NA_real_
+summary_df <- replicates |>
+  tidyr::pivot_longer(c(WSD, SSD, length, minimal_effect), names_to = "metric") |>
+  filter(is.finite(value)) |>
+  mutate(metric_label = recode(metric, WSD = "Probability of Sign Determination",
+                               SSD = "Strict Sign Determination", length = "Length",
+                               minimal_effect = "Minimal Effect Estimate")) |>
+  group_by(Mus, metric_label, type, setting) |>
+  summarise(mean_v = mean(value), se_v = sd(value) / sqrt(n()), .groups = "drop")
+saveRDS(list(replicates = replicates, summary = summary_df), "method_summary_results.rds")

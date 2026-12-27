@@ -34,6 +34,7 @@ results <- dat %>%
 results$by_std_lower <- NA_real_; results$by_std_upper <- NA_real_
 results$by_dp_lower  <- NA_real_; results$by_dp_upper  <- NA_real_
 
+results$open_upper <- FALSE
 for (i in seq_len(nrow(results))) {
   z   <- results$z_stat[i]
   se  <- results$SE[i]
@@ -41,16 +42,16 @@ for (i in seq_len(nrow(results))) {
   if (abs(z) > ct) {
     results$by_std_lower[i] <- hr * exp(-by_z * se)
     results$by_std_upper[i] <- hr * exp( by_z * se)
-    by_dp_z <- tryCatch(dn_marginal_ci(z, r_l = r, alpha = by_alpha),
-                        error = function(e) c(NA, NA))
-    results$by_dp_lower[i] <- exp(by_dp_z[1] * se)
-    results$by_dp_upper[i] <- exp(by_dp_z[2] * se)
+    by_dp_z <- dn_marginal_ci(z, r_l = r, alpha = by_alpha, details = TRUE)
+    results$open_upper[i] <- !by_dp_z$upper_closed
+    results$by_dp_lower[i] <- exp(by_dp_z$lower * se)
+    results$by_dp_upper[i] <- exp(by_dp_z$upper * se)
   }
 }
 
 # ── Pivot to long format with one row per (endpoint, method, bound) ──────────
 plot_data <- results %>%
-  select(index, name, y, significant = z_stat,
+  select(index, open_upper, name, y, significant = z_stat,
          std_lower, std_upper, bonf_lower, bonf_upper,
          by_std_lower, by_std_upper, by_dp_lower, by_dp_upper) %>%
   arrange(y) %>%
@@ -77,7 +78,7 @@ method_palette <- c(
   "Uncorrected Standard" = "#d7191c",
   "Bonferroni Standard"  = "gray50",
   "BY Standard"          = "#2b83ba",
-  "BY DP-"               = "#00CED1"
+  "BY DP-"               = "#168477"
 )
 method_lt <- c(
   "Uncorrected Standard" = "solid",
@@ -103,10 +104,12 @@ p <- ggplot(ci_long, aes(x = rank_adj, color = method_label, linetype = method_l
   geom_segment(aes(xend = rank_adj, y = lower, yend = upper), linewidth = 0.9) +
   geom_point(data = filter(ci_long, method_label == "Uncorrected Standard"),
              aes(y = y), color = "#d7191c", shape = 15, size = 3) +
+  geom_point(data = filter(ci_long, method_label == "BY DP-", open_upper),
+             aes(y = upper), shape = 21, fill = "white", size = 2, show.legend = FALSE) +
   scale_color_manual(values = method_palette, name = "CI Method") +
   scale_linetype_manual(values = method_lt, name = "CI Method") +
   scale_x_continuous(breaks = endpoint_names$rank, labels = endpoint_names$name) +
-  scale_y_continuous(breaks = seq(0, 2.5, 0.25), limits = c(0.2, 2.5)) +
+  scale_y_continuous(breaks = seq(0, 2.5, 0.25)) +
   labs(x = "Endpoint (ordered by HR)", y = "Hazard Ratio") +
   theme_paper() +
   theme(

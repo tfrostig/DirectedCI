@@ -1,7 +1,7 @@
 ## Plot the FCR / power / length results from simulation_result.csv.
 ## Renders 4 PDFs:
 ##   fcr_cond_compare_error.pdf      — FCR + mFCR by SNR
-##   fcr_cond_compare_power.pdf      — Sign Determination (WSD + SSD)
+##   fcr_cond_compare_power.pdf      — Weak correct sign (WSD + SSD)
 ##   fcr_cond_compare_combined.pdf   — Length + mFCR + Sign Det. + Min Effect (paper figure)
 ##   fcr_cond_compare_combined_appendix_m20.pdf
 ##   fcr_cond_compare_combined_appendix_m50.pdf
@@ -38,15 +38,15 @@ long    <- values %>% left_join(ses, by = c(id_cols, "metric")) %>%
   ))
 
 # ── Palette / linetype ──────────────────────────────────────────────────────
-fcr_colors <- c("Standard" = "#d7191c", "DP+" = "#2b83ba", "MP" = "#abdda4")
+fcr_colors <- c("Standard" = "#d7191c", "DP+" = "#2b83ba", "MP" = "#18835a")
 fcr_lt     <- c("Conditional" = "solid", "BY Adjusted" = "twodash")
 type_lvls  <- c("Standard", "DP+", "MP")
 sett_lvls  <- c("BY Adjusted", "Conditional")
 
-label_pi <- c("0.05" = "Sparse: 5% non-null",
-              "0.1"  = "10% non-null",
-              "0.2"  = "20% non-null",
-              "0.5"  = "Dense: 50% non-null")
+label_pi <- c("0.05" = "Sparse: 5% assigned",
+              "0.1"  = "10% assigned",
+              "0.2"  = "20% assigned",
+              "0.5"  = "Dense: 50% assigned")
 
 prep <- function(df, metrics, rho_val = 0.7, pi_keep = c(0.05, 0.5),
                  p_val = 20, ct_lt = 2) {
@@ -62,9 +62,9 @@ prep <- function(df, metrics, rho_val = 0.7, pi_keep = c(0.05, 0.5),
         metric == "mFCR"       ~ "mFCR",
         metric == "FCR"        ~ "FCR",
         metric == "Length"     ~ "Length",
-        metric == "WSD"        ~ "Probability of\nSign Determination",
-        metric == "SSD"        ~ "Strict Sign Determination",
-        metric == "min_effect" ~ "Minimal Effect Size"
+        metric == "WSD"        ~ "Weak correct sign",
+        metric == "SSD"        ~ "Strict correct sign",
+        metric == "min_effect" ~ "Signed minimum"
       )
     )
   out
@@ -72,8 +72,10 @@ prep <- function(df, metrics, rho_val = 0.7, pi_keep = c(0.05, 0.5),
 
 base_layers <- function(d, metric_order) {
   d <- d %>% mutate(metric_label = factor(metric_label, levels = metric_order))
+  d <- d %>% filter(is.finite(value)) %>%
+    mutate(side = ifelse(metric %in% c("WSD", "SSD"), sign(snr), 0))
   ggplot(d, aes(x = snr, y = value, color = type,
-                fill = type, linetype = setting)) +
+                fill = type, linetype = setting, group = interaction(type, setting, side))) +
     geom_ribbon(aes(ymin = value - 1.96 * value_se,
                     ymax = value + 1.96 * value_se), alpha = 0.15,
                 color = NA, show.legend = FALSE) +
@@ -101,8 +103,8 @@ ggsave("fcr_cond_compare_error.pdf", p_err, height = 7, width = 11)
 # ── Figure: Power (WSD + SSD) ───────────────────────────────────────────────
 d_pow <- prep(long, c("WSD", "SSD"), rho_val = -0.7, pi_keep = c(0.05, 0.5))
 p_pow <- base_layers(d_pow,
-                      c("Probability of\nSign Determination",
-                        "Strict Sign Determination")) +
+                      c("Weak correct sign",
+                        "Strict correct sign")) +
   facet_grid(metric_label ~ pi_1, scales = "free_y", switch = "y")
 ggsave("fcr_cond_compare_power.pdf", p_pow, height = 7, width = 11)
 
@@ -111,13 +113,13 @@ d_all <- prep(long, c("Length", "mFCR", "WSD", "min_effect"),
               rho_val = 0.7, pi_keep = c(0.05, 0.5))
 p_all <- base_layers(d_all,
                       c("Length", "mFCR",
-                        "Probability of\nSign Determination",
-                        "Minimal Effect Size")) +
+                        "Weak correct sign",
+                        "Signed minimum")) +
   facet_nested(metric_label ~ pi_1 + setting,
                scales = "free_y", switch = "y",
                nest_line = element_line(linewidth = 0.4)) +
   guides(linetype = "none")
-ggsave("fcr_cond_compare_combined.pdf", p_all, height = 11, width = 16)
+ggsave("fcr_cond_compare_combined.pdf", label_panels(p_all), height = 11, width = 16)
 
 # ── Appendix tables: full results, p = 20 / p = 50 ──────────────────────────
 appendix <- function(p_val) {
@@ -128,19 +130,21 @@ appendix <- function(p_val) {
       type    = factor(type,    levels = type_lvls),
       setting = factor(setting, levels = sett_lvls),
       pi_1    = factor(
-        paste0(100 * pi_1, "% non-null"),
-        levels = paste0(c(5, 10, 20, 50), "% non-null")
+        paste0(100 * pi_1, "% assigned"),
+        levels = paste0(c(5, 10, 20, 50), "% assigned")
       ),
       metric_label = factor(case_when(
         metric == "mFCR"       ~ "mFCR",
         metric == "FCR"        ~ "FCR",
         metric == "Length"     ~ "Length",
-        metric == "WSD"        ~ "Sign Determination",
-        metric == "min_effect" ~ "Minimal Effect Size"
+        metric == "WSD"        ~ "Weak correct sign",
+        metric == "min_effect" ~ "Signed minimum"
       ), levels = c("FCR", "mFCR", "Length",
-                    "Sign Determination", "Minimal Effect Size")))
+                    "Weak correct sign", "Signed minimum")))
+  d <- d %>% filter(is.finite(value)) %>%
+    mutate(side = ifelse(metric %in% c("WSD", "SSD"), sign(snr), 0))
   ggplot(d, aes(x = snr, y = value, color = type,
-                fill = type, linetype = setting)) +
+                fill = type, linetype = setting, group = interaction(type, setting, side))) +
     geom_ribbon(aes(ymin = value - 1.96 * value_se,
                     ymax = value + 1.96 * value_se), alpha = 0.15,
                 color = NA, show.legend = FALSE) +
@@ -160,8 +164,8 @@ appendix <- function(p_val) {
 }
 
 ggsave("fcr_cond_compare_combined_appendix_m20.pdf",
-       appendix(20), height = 10, width = 14)
+       label_panels(appendix(20)), height = 11, width = 14)
 ggsave("fcr_cond_compare_combined_appendix_m50.pdf",
-       appendix(50), height = 10, width = 14)
+       label_panels(appendix(50)), height = 11, width = 14)
 
 cat("Wrote fcr_cond_compare_*.pdf  (5 plots)\n")

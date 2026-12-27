@@ -78,5 +78,5 @@ p <- ggplot(mapping = aes(x = y)) +
   guides(color    = guide_legend(nrow = 1),
          linetype = guide_legend(nrow = 1))
 
-ggsave("comparing_fcr_and_conditional.pdf", p, height = 7, width = 12)
+ggsave("comparing_fcr_and_conditional.pdf", label_panels(p), height = 7, width = 12)
 cat("Wrote comparing_fcr_and_conditional.pdf\n")

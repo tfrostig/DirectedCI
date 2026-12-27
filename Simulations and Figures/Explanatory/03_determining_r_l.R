@@ -10,8 +10,6 @@ suppressMessages({
 source("../_shared/colors.R")
 source("../_shared/theme.R")
 
-l_1_finder_left_of_crit <- getFromNamespace("l_1_finder_left_of_crit", "DirectedCI")
-
 alpha      <- 0.05
 ct         <- 1.96
 switch_val <- 0
@@ -23,17 +21,10 @@ min_val <- data.frame(r_l = r_l_seq,
                       min_val = sapply(r_l_seq, ar_func),
                       ct = NA, type = "Marginal")
 
-# Conditional: l_1 finder for two ct values
-minimal_val <- function(r, ct) l_1_finder_left_of_crit(0 - 1e-6, r, ct, alpha)[2]
-
-ct_small <- data.frame(r_l = r_l_seq,
-                       min_val = sapply(r_l_seq, minimal_val, ct = 1.96),
-                       ct = 1.96, type = "Conditional")
-ct_large <- data.frame(r_l = r_l_seq,
-                       min_val = sapply(r_l_seq, minimal_val, ct = 4.9),
-                       ct = 4.9, type = "Conditional")
-
-plot_df <- bind_rows(min_val, ct_small, ct_large) %>%
+minimal_val <- function(r) max(dp_conditional_ar(0, ct, r, alpha)$ar, na.rm = TRUE)
+ct_small <- data.frame(r_l = r_l_seq, min_val = sapply(r_l_seq, minimal_val),
+                       ct = ct, type = "Conditional")
+plot_df <- bind_rows(min_val, ct_small) %>%
   mutate(
     ct = ifelse(is.na(ct), "No Selection", paste("c =", ct)),
     type = factor(type, levels = c("Marginal", "Conditional"), ordered = TRUE)
@@ -41,14 +32,15 @@ plot_df <- bind_rows(min_val, ct_small, ct_large) %>%
 
 colors_setting <- c(Marginal = "#D55E00", Conditional = "#009E73")
 
-p <- ggplot(filter(plot_df, ct != "c = 4.9"),
+p <- ggplot(plot_df,
             aes(y = min_val, x = r_l, color = type, linetype = ct)) +
   geom_line() +
   geom_vline(xintercept = 1.3, linetype = "dashed") +
   scale_color_manual(values = colors_setting) +
-  facet_wrap(~ type, ncol = 2) +
+  facet_wrap(~ type, ncol = 2, labeller = as_labeller(c(
+    Marginal = "A    Marginal", Conditional = "B    Conditional"))) +
   ylab("Upper bound of the AR at 0") +
-  xlab(bquote(r[~"-"])) +
+  xlab(expression(r)) +
   labs(color = "Setting", linetype = "Selection Threshold") +
   theme_paper() +
   theme(legend.position = "bottom", legend.box = "vertical")

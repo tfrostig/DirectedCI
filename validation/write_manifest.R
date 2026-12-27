@@ -4,15 +4,13 @@ sha256_file <- function(path) {
 }
 
 tracked_outputs <- function() {
-  patterns <- c("\\.csv$", "\\.rds$", "\\.pdf$", "\\.png$", "\\.tex$", "\\.md$")
-  roots <- c("validation/generated", "Simulations and Figures")
-  files <- unlist(lapply(roots, list.files, recursive = TRUE, full.names = TRUE))
-  selected <- grepl(paste(patterns, collapse = "|"), files) & file.exists(files)
-  files[selected & basename(files) != "checksums.csv"]
+  files <- system2("git", c("ls-files", "--", "R", "tests", "reproducibility",
+                            shQuote("Simulations and Figures"), "validation"), stdout = TRUE)
+  files[!basename(files) %in% c("checksums.csv", "run_manifest.txt") & file.exists(files)]
 }
 
 write_checksums <- function(output_dir) {
-  files <- sort(unique(c("DirectedCI_0.3.0.tar.gz", "renv.lock", tracked_outputs())))
+  files <- sort(unique(c("DESCRIPTION", "NAMESPACE", "renv.lock", tracked_outputs())))
   checksums <- data.frame(file = files,
     sha256 = vapply(files, sha256_file, character(1)))
   write.csv(checksums, file.path(output_dir, "checksums.csv"), row.names = FALSE)
@@ -29,7 +27,6 @@ write_run_manifest <- function(output_dir, checksums) {
     paste("generated_at_utc:", format(Sys.time(), tz = "UTC", usetz = TRUE)),
     paste("git_sha:", git_value("rev-parse HEAD")),
     paste("git_status_dirty:", nzchar(git_value(c("status", "--porcelain")))),
-    paste("package_tarball_sha256:", checksums$sha256[checksums$file == "DirectedCI_0.3.0.tar.gz"]),
     paste("renv_lock_sha256:", checksums$sha256[checksums$file == "renv.lock"]),
     "seeds: method=12345; fcr=20260722",
     "validation_grid: theta=-8:8 by 0.5; r=1,1.1,1.3,1.5,2; alpha=.01,.025,.05,.10; ct=qnorm(.95),qnorm(.975),3",

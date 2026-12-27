@@ -19,6 +19,8 @@ stopifnot(nrow(vital) == 22L, nrow(ratio) == 7L, nrow(difference) == 6L)
 stopifnot(!anyNA(vital), !anyNA(ratio), !anyNA(difference))
 
 vital_se <- (log(vital$upper) - log(vital$lower)) / (2 * qnorm(0.975))
+ratio <- subset(ratio, name != "MACE-3 (Primary)")
+stopifnot(nrow(ratio) == 6L, sum(ratio$CI_upper < 1 | ratio$CI_lower > 1) == 2L)
 ratio_se <- (log(ratio$CI_upper) - log(ratio$CI_lower)) / (2 * qnorm(0.975))
 difference_se <- (difference$CI_upper - difference$CI_lower) / (2 * qnorm(0.975))
 

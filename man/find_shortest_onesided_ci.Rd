@@ -2,7 +2,7 @@
 % Please edit documentation in R/one_sided_conditional.R
 \name{find_shortest_onesided_ci}
 \alias{find_shortest_onesided_ci}
-\title{Shortest one-sided conditional CI}
+\title{Equal-tailed CI after one-sided selection}
 \usage{
 find_shortest_onesided_ci(y, p = 0.05, sigma = 1, ct = qnorm(0.975))
 }
@@ -19,7 +19,7 @@ find_shortest_onesided_ci(y, p = 0.05, sigma = 1, ct = qnorm(0.975))
 Numeric vector of length 2: c(lower, upper).
 }
 \description{
-Computes the shortest CI for a normal mean conditional on Y > ct.
+Computes the equal-tailed CI for a normal mean conditional on Y > ct.
 This is the one-sided selection version where only large positive
 values are selected. Uses the equal-tailed approach by inverting
 the CDF of the one-sided truncated normal.

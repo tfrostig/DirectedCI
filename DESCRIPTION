@@ -1,7 +1,7 @@
 Package: DirectedCI
 Type: Package
 Title: Direction Preferring Confidence Intervals for Normal Means
-Version: 0.3.0
+Version: 0.3.0.9000
 Authors@R: c(
     person(
       "Tzviel", "Frostig",

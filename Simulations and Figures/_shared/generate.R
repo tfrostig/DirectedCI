@@ -18,17 +18,20 @@ generate_ar <- function(mus, type = "none", ar_func, ...) {
 #' Returns a tidy data frame with columns y, lower, upper, type.
 generate_ci <- function(ys, type = "none", ci_func, ...) {
   evaluate <- function(y) {
-    tryCatch(ci_func(y, ...), error = function(e) c(NA_real_, NA_real_))
+    bounds <- ci_func(y, ...)
+    stopifnot(length(bounds) == 2, all(is.finite(bounds)), bounds[1] <= bounds[2])
+    bounds
   }
   slow <- exists("FIGURE_MODE", inherits = TRUE) &&
     identical(get("FIGURE_MODE", inherits = TRUE), "slow")
   cores <- suppressWarnings(as.integer(Sys.getenv("DIRECTEDCI_CORES", "8")))
   if (is.na(cores) || cores < 1) cores <- 1L
-  results <- if (slow && cores > 1) {
+  results <- if (slow && cores > 1 && .Platform$OS.type != "windows") {
     parallel::mclapply(ys, evaluate, mc.cores = cores, mc.preschedule = TRUE)
   } else {
     lapply(ys, evaluate)
   }
+  if (!all(vapply(results, is.numeric, logical(1)))) stop("Interval generation failed")
   cis <- do.call(rbind, results)
   data.frame(
     y     = ys,

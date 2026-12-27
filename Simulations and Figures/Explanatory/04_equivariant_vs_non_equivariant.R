@@ -16,17 +16,9 @@ source("../_shared/colors.R")
 source("../_shared/theme.R")
 source("../_shared/generate.R")
 
-# Equivariant asymmetric CI — kept verbatim from the PhD reference code
-# (intentionally not the package's mp_marginal_ci, which is non-equivariant).
 equivariant_pp_ci <- function(y, r, alpha) {
-  ci_shortest <- 2 * qnorm(1 - alpha / 2)
-  if (r > 1) {
-    find_beta <- function(beta) (qnorm(1 - (alpha - beta)) - qnorm(beta)) - r * ci_shortest
-    beta <- uniroot(find_beta, c(alpha / 2 - 1e-9, alpha))$root
-  } else {
-    beta <- alpha / 2
-  }
-  y + c(qnorm(beta), qnorm(1 - (alpha - beta)))
+  epsilon <- epsilon_from_r_marginal(r, alpha)
+  y + c(-qnorm(1 - alpha + epsilon), qnorm(1 - epsilon))
 }
 
 ys    <- seq(-6, 4, 0.01)
@@ -41,7 +33,7 @@ ci_un  <- generate_ci(ys, "Standard",
 
 cis <- bind_rows(ci_dp, ci_eq, ci_un)
 
-cmp_colors <- c(method_colors["DP+"], method_colors["Standard"], "Equivariant" = "#cccccc")
+cmp_colors <- c(method_colors["DP+"], method_colors["Standard"], "Equivariant" = "#636363")
 
 p <- ggplot(cis, aes(x = y, color = type, linetype = type)) +
   geom_line(aes(y = lower), linewidth = 1.1) +

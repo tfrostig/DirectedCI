@@ -13,7 +13,7 @@ method_colors <- c(
   "BY Unadjusted"       = "#2b83ba",
   "BY DP+"              = "#2b83ba",
   "BY DP-"              = "#00CED1",
-  "BY MP"               = "#abdda4",
+  "BY MP"               = "#18835a",
   # Conditional family
   "Conditional DP+"     = "#000000",
   "Conditional DP-"     = "#000000",
@@ -26,7 +26,7 @@ method_colors <- c(
   # Generic family labels (for plots that don't specify direction)
   "DP+"                 = "#2b83ba",
   "DP-"                 = "#1a5276",
-  "MP"                  = "#abdda4",
+  "MP"                  = "#18835a",
   "BY"                  = "#984EA3"
 )
 

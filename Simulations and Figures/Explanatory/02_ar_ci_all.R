@@ -122,7 +122,7 @@ ci_plot <- ggplot(all_cis, aes(x = y, col = type, linetype = type)) +
         strip.background.y = element_blank())
 
 fig <- combine_plots(ar_plot, ci_plot,
-                      labels = c("Acceptance Region", "Confidence Interval"))
+                      labels = c("A    Acceptance region", "B    Confidence interval"))
 
 ggsave("ar_ci_all.pdf", fig, height = 8, width = 12)
 cat("Wrote ar_ci_all.pdf\n")
