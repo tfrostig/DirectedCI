@@ -1,11 +1,8 @@
-# PDF visual QA
+# Figure checks
 
-First-page rasters were inspected for `ar_ci_all.pdf`, `simulation_summary_result.pdf`, `fcr_cond_compare_combined.pdf`, and `surpass_forest.pdf`.
+The current manuscript uses the 16 PDFs mapped in reproducibility/figures.md. The figure scripts also produce ancillary plots. PDF metadata and checks for non-finite text appear in pdf_qa.csv. The four PNG previews in pdf_rasters are rendered from the regenerated files.
 
-- Page boundaries and facet panels are not clipped.
-- Legends, axis labels, method labels, and panel headings are present and readable.
-- No missing, `NaN`, or infinite plotted values are visible.
-- Expected selection gaps and topology discontinuities remain visible in the conditional plots.
-- Plot-layer warnings correspond to intentionally undefined regime gaps or segments outside fixed display scales; numerical result files and rendered PDF text contain no non-finite values.
-
-Machine-readable page counts, sizes, extracted-text checks, and non-finite scans are recorded in `pdf_qa.csv`.
+- Open endpoints are shown with unfilled circles in the application comparisons. Each selected endpoint has three intervals per adjustment. The GWAS plot includes all 14 variants.
+- The one-sided illustration uses equal-tailed inversion. The lower limit near selection continues below the plotted range.
+- Weak and strict correct signs are separate summaries. Sign curves omit the null effect. The single-parameter comparison is a two-by-four grid.
+- reproduction_results.csv records the 18-step fast workflow test. The figures in manuscript_assets use full simulation caches. The public context manuscript and its legacy equation registry are historical. The journal submission is maintained separately.

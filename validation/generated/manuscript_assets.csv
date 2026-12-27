@@ -11,5 +11,7 @@
 "fcr_comparison","Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined.pdf","validation/generated/manuscript_assets/fcr_cond_compare_combined.pdf",TRUE
 "fcr_appendix_m20","Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m20.pdf","validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m20.pdf",TRUE
 "fcr_appendix_m50","Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m50.pdf","validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m50.pdf",TRUE
-"one_sided","updated_figures_for_study/one_sided_selection.pdf","validation/generated/manuscript_assets/one_sided_selection.pdf",TRUE
+"one_sided","Simulations and Figures/Explanatory/one_sided_selection.pdf","validation/generated/manuscript_assets/one_sided_selection.pdf",TRUE
+"gwas","Simulations and Figures/Real Examples/GWAS/gwas_example.pdf","validation/generated/manuscript_assets/gwas_example.pdf",TRUE
+"surpass_diff","Simulations and Figures/Real Examples/SURPASS/surpass_diff_forest.pdf","validation/generated/manuscript_assets/surpass_diff_forest.pdf",TRUE
 "surpass","Simulations and Figures/Real Examples/SURPASS/surpass_forest.pdf","validation/generated/manuscript_assets/surpass_forest.pdf",TRUE
