@@ -21,12 +21,18 @@ git_value <- function(args) {
   paste(system2("git", args, stdout = TRUE), collapse = "\n")
 }
 
+has_source_changes <- function() {
+  paths <- system2("git", c("status", "--porcelain"), stdout = TRUE)
+  outputs <- file.path("validation", "generated", c("checksums.csv", "run_manifest.txt"))
+  any(!substring(paths, 4) %in% outputs)
+}
+
 write_run_manifest <- function(output_dir, checksums) {
   session <- sub("[[:space:]]+$", "", capture.output(sessionInfo()))
   lines <- c(
     paste("generated_at_utc:", format(Sys.time(), tz = "UTC", usetz = TRUE)),
     paste("git_sha:", git_value("rev-parse HEAD")),
-    paste("git_status_dirty:", nzchar(git_value(c("status", "--porcelain")))),
+    paste("git_status_dirty:", has_source_changes()),
     paste("renv_lock_sha256:", checksums$sha256[checksums$file == "renv.lock"]),
     "seeds: method=12345; fcr=20260722",
     "validation_grid: theta=-8:8 by 0.5; r=1,1.1,1.3,1.5,2; alpha=.01,.025,.05,.10; ct=qnorm(.95),qnorm(.975),3",
