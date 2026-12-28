@@ -13,10 +13,10 @@ surpass_inputs <- function() {
   transform(endpoints, se = (hi - lo) / (2 * qnorm(0.975)))
 }
 
-surpass_intervals <- function(ratios, printed) {
+surpass_intervals <- function(ratios) {
   dat <- surpass_inputs()
   ct <- qnorm(0.975)
-  selected <- if (printed) dat$lo > 0 | dat$hi < 0 else abs(dat$estimate / dat$se) > ct
+  selected <- dat$lo > 0 | dat$hi < 0
   sel <- dat[selected & dat$ratio == ratios, ]
   stopifnot(all(abs(sel$estimate / sel$se) > ct))
   ci <- compute_two_facet_long(sel$estimate, sel$se, sel$name, m = nrow(dat),
@@ -24,14 +24,13 @@ surpass_intervals <- function(ratios, printed) {
   scale <- if (ratios) exp else identity
   transform(ci, x = scale(mean_z * se), xmin = scale(lower * se), xmax = scale(upper * se),
             label = factor(label, levels = sel$name[order(sel$estimate)]),
-            selection = if (printed) "printed" else "reconstructed")
+            selection = "printed")
 }
 
 surpass_results <- function(ratios) {
-  main <- surpass_intervals(ratios, FALSE)
-  sensitivity <- surpass_intervals(ratios, TRUE)
+  main <- surpass_intervals(ratios)
   outfile <- if (ratios) "ratio_intervals.csv" else "difference_intervals.csv"
-  write.csv(rbind(main, sensitivity), outfile, row.names = FALSE)
+  write.csv(main, outfile, row.names = FALSE)
   if (!ratios) main$family[main$family %in% c("DP+", "DP-")] <- "DP"
   main
 }

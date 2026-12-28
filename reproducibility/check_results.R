@@ -37,7 +37,7 @@ check_cases <- function() {
   ratio <- read_case("SURPASS", "ratio_intervals")
   diff <- read_case("SURPASS", "difference_intervals")
   gwas <- read_case("GWAS", "gwas_intervals")
-  stopifnot(nrow(vital) == 30, nrow(gwas) == 84, nrow(ratio) == 30, nrow(diff) == 60)
+  stopifnot(nrow(vital) == 30, nrow(gwas) == 84, nrow(ratio) == 12, nrow(diff) == 30)
   for (x in list(vital, ratio, diff, gwas)) {
     stopifnot(all(is.finite(x$xmin)), all(is.finite(x$xmax)), all(x$xmin <= x$xmax),
               all(interval_scores(x, 0)$miss == x$excludes_zero))
@@ -49,9 +49,14 @@ check_cases <- function() {
             identical(by$label, cond$label), all(cond$upper - cond$lower < by$upper - by$lower),
             cond$label[cond$excludes_zero] == "Total MI")
   combined <- rbind(ratio, diff)
-  stopifnot(all(combined$k == ifelse(combined$selection == "printed", 7, 8)),
+  adjusted <- subset(combined, setting == "BY Adjusted CIs")
+  stopifnot(all(combined$selection == "printed"), all(combined$k == 7),
             all(combined$m == 12), all(diff$excludes_zero),
-            !any(ratio$selection == "printed" & ratio$label == "Myocardial Infarction"))
+            setequal(ratio$label, c("All-Cause Death", "4-Point MACE")),
+            length(unique(combined$label)) == 7L, all(table(combined$label) == 6L),
+            !anyDuplicated(combined[c("label", "setting", "family")]),
+            nrow(adjusted) == 21L, all(abs(adjusted$level - 0.05 * 7/12) < 1e-14),
+            all(adjusted$excludes_zero))
   counts <- with(gwas, tapply(strict_positive, list(setting, family), sum))
   stopifnot(all(counts["BY Adjusted CIs", ] == 14),
             all(counts["Conditional CIs", c("Standard", "DP+", "MP")] == c(7, 9, 7)))

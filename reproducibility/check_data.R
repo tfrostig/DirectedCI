@@ -20,12 +20,11 @@ stopifnot(!anyNA(vital), !anyNA(ratio), !anyNA(difference))
 
 vital_se <- (log(vital$upper) - log(vital$lower)) / (2 * qnorm(0.975))
 ratio <- subset(ratio, name != "MACE-3 (Primary)")
-stopifnot(nrow(ratio) == 6L, sum(ratio$CI_upper < 1 | ratio$CI_lower > 1) == 2L)
-ratio_se <- (log(ratio$CI_upper) - log(ratio$CI_lower)) / (2 * qnorm(0.975))
-difference_se <- (difference$CI_upper - difference$CI_lower) / (2 * qnorm(0.975))
-
-stopifnot(sum(abs(log(vital$y) / vital_se) > qnorm(0.975)) == 5L)
-stopifnot(sum(abs(log(ratio$HR) / ratio_se) > qnorm(0.975)) == 3L)
-stopifnot(sum(abs(difference$estimate / difference_se) > qnorm(0.975)) == 5L)
+selected_ratios <- subset(ratio, CI_upper < 1 | CI_lower > 1)
+selected_differences <- subset(difference, CI_upper < 0 | CI_lower > 0)
+stopifnot(nrow(ratio) == 6L,
+          setequal(selected_ratios$name, c("All-Cause Death", "4-Point MACE")),
+          nrow(selected_differences) == 5L,
+          sum(abs(log(vital$y) / vital_se) > qnorm(0.975)) == 5L)
 
 cat("Validated 22 VITAL and 13 SURPASS-CVOT aggregate endpoint records.\n")
