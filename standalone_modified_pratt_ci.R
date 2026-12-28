@@ -19,17 +19,29 @@
 #
 # =============================================================================
 
-reference_root <- function(fun, interval, which = "first") {
-  grid <- seq(interval[1], interval[2], length.out = 1001)
-  values <- vapply(grid, fun, numeric(1))
-  exact <- which(abs(values) <= 1e-12)
-  changes <- which(head(values, -1) * tail(values, -1) < 0)
-  roots <- c(grid[exact], vapply(changes, function(i) {
-    uniroot(fun, grid[c(i, i + 1)], tol = 1e-12)$root
-  }, numeric(1)))
-  roots <- sort(unique(round(roots, 12)))
-  if (!length(roots)) stop("Standalone reference could not bracket a root.")
-  if (which == "first") roots[1] else tail(roots, 1)
+reference_mp_lower <- function(x, ct, r, alpha, epsilon, Q, transition, z) {
+  outside <- function(theta) {
+    width <- 2 * r * (-qnorm(alpha / 2 * Q(theta)) - ct)
+    (pnorm(theta - x) + pnorm(x - theta - 2 * ct - width)) / Q(theta) - alpha
+  }
+  if (x < z) {
+    if (outside(0) <= 0) return(0)
+    left <- optimize(outside, c(-transition, 0), tol = 1e-12)$minimum
+    if (outside(-transition) < outside(left)) left <- -transition
+    return(uniroot(outside, c(left, 0), tol = 1e-12)$root)
+  }
+  if (outside(0) < 0) return(epsilon)
+  minimum <- optimize(outside, c(0, transition), tol = 1e-12)$minimum
+  right <- if (outside(transition) < outside(minimum)) transition else minimum
+  if (outside(right) <= 0) {
+    return(uniroot(outside, c(0, right), tol = 1e-12)$root)
+  }
+  tail <- function(theta) {
+    width <- r * Shortest.AR(theta, ct, alpha)$l
+    (pnorm(theta + width - x) - pnorm(theta - x)) / Q(theta) - (1 - alpha)
+  }
+  maximum <- optimize(tail, c(transition, x), maximum = TRUE)$maximum
+  uniroot(tail, c(transition, maximum), tol = 1e-12)$root
 }
 
 # -----------------------------------------------------------------------------
@@ -43,10 +55,10 @@ reference_root <- function(fun, interval, which = "first") {
 #   l - Length of the acceptance region
 
 Shortest.AR <- function(theta, ct, alpha) {
-  Q <- function(theta) 1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
+  Q <- function(theta) pnorm(-ct - theta) + pnorm(theta - ct)
 
   # Compute critical theta values
-  f <- function(theta) (pnorm(ct + theta) - pnorm(ct - theta)) - (1 - alpha) * Q(theta)
+  f <- function(theta) alpha * Q(theta) - 2 * pnorm(-ct - theta)
   theta1 <- uniroot(f, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
 
   f <- function(theta) 2 * pnorm(theta - ct) - 1 - (1 - alpha) * Q(theta)
@@ -59,24 +71,24 @@ Shortest.AR <- function(theta, ct, alpha) {
 
   # Compute acceptance region bounds based on theta region
   if (theta == 0) {
-    ll <- -qnorm(1 - alpha/2 * Q(0))
+    ll <- -qnorm(alpha/2 * Q(0), lower.tail = FALSE)
     ul <- -ct
     lr <- ct
-    ur <- qnorm(1 - alpha/2 * Q(0))
+    ur <- qnorm(alpha/2 * Q(0), lower.tail = FALSE)
   }
 
   if (0 < theta && theta < theta1) {
-    ll <- theta - qnorm(1 - alpha/2 * Q(theta))
+    ll <- theta - qnorm(alpha/2 * Q(theta), lower.tail = FALSE)
     ul <- -ct
     lr <- ct
-    ur <- theta + qnorm(1 - alpha/2 * Q(theta))
+    ur <- theta + qnorm(alpha/2 * Q(theta), lower.tail = FALSE)
   }
 
   if (theta1 <= theta && theta < theta2) {
     ll <- -ct
     ul <- -ct
     lr <- ct
-    ur <- theta + qnorm(pnorm(ct - theta) + (1 - alpha) * Q(theta))
+    ur <- theta - qnorm(alpha * Q(theta) - pnorm(-ct - theta))
   }
 
   if (theta2 <= theta) {
@@ -107,8 +119,8 @@ Shortest.AR <- function(theta, ct, alpha) {
 # Finds the critical theta_1 value used in the Modified Pratt construction
 
 theta_1_finder <- function(ct, alpha) {
-  Q <- function(theta) 1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
-  f <- function(theta) (pnorm(ct + theta) - pnorm(ct - theta)) - (1 - alpha) * Q(theta)
+  Q <- function(theta) pnorm(-ct - theta) + pnorm(theta - ct)
+  f <- function(theta) alpha * Q(theta) - 2 * pnorm(-ct - theta)
   uniroot(f, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
 }
 
@@ -138,70 +150,17 @@ MP.CI <- function(x, r = 1.2, ct = qnorm(0.975), alpha = 0.05, epsilon = 0) {
     return(c(lower = NA, upper = NA))
   }
 
-  # Selection probability function
-  Q <- function(theta) 1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
-
-  # Compute critical quantities
+  Q <- function(theta) pnorm(-ct - theta) + pnorm(theta - ct)
   theta1 <- theta_1_finder(ct, alpha)
-
   f <- function(theta) {
-    pnorm(ct + r * Shortest.AR(theta, ct, alpha)$l - theta) -
-      pnorm(ct - theta) - (1 - alpha) * Q(theta)
+    width <- r * Shortest.AR(theta, ct, alpha)$l
+    (pnorm(theta - ct - width) + pnorm(-ct - theta)) / Q(theta) - alpha
   }
   thetatilde1 <- uniroot(f, c(0, theta1), tol = 1e-12)$root
-
-  zalphahalf <- qnorm(1 - 0.5 * alpha * Q(0))
-  lzero <- Shortest.AR(0, ct, alpha)$l
-
-  f <- function(x) {
-    1 - pnorm(x) + 1 - pnorm(2 * ct + r * lzero - x) - 2 * alpha * (1 - pnorm(ct))
-  }
-  xtilde1 <- uniroot(f, c(ct, zalphahalf), tol = 1e-12)$root
-  xtilde2 <- uniroot(f, c(zalphahalf, ct + r * 2 * qnorm(1 - alpha/2)), tol = 1e-12)$root
-
-  ltilde1 <- Shortest.AR(thetatilde1, ct, alpha)$l
-
-  # Handle negative x by symmetry
-  is.neg <- 0
-  if (x < 0) is.neg <- 1
+  zalphahalf <- -qnorm(0.5 * alpha * Q(0))
+  is.neg <- x < 0
   x <- abs(x)
-
-  # Obtain lower bound of CI based on x region
-  if (ct < x && x < xtilde1) {
-    f <- function(theta) {
-      1 - pnorm(x - theta) +
-        1 - pnorm(theta - x + 2 * ct + r * Shortest.AR(theta, ct, alpha)$l) -
-        alpha * Q(theta)
-    }
-    lower <- reference_root(f, c(-thetatilde1 - 1e-2, 0), "last")
-  }
-
-  if (xtilde1 <= x && x < zalphahalf) {
-    lower <- 0
-  }
-
-  if (zalphahalf <= x && x < xtilde2) {
-    lower <- 0 + epsilon
-  }
-
-  if (xtilde2 <= x && x < ct + r * ltilde1) {
-    f <- function(theta) {
-      1 - pnorm(x - theta) +
-        1 - pnorm(theta - x + 2 * ct + r * Shortest.AR(theta, ct, alpha)$l) -
-        alpha * Q(theta)
-    }
-    lower <- uniroot(f, c(0, thetatilde1), tol = 1e-12)$root
-  }
-
-  if (x >= ct + r * ltilde1) {
-    f <- function(theta) {
-      pnorm(x - theta) -
-        pnorm(x - r * Shortest.AR(theta, ct, alpha)$l - theta) -
-        (1 - alpha) * Q(theta)
-    }
-    m <- optimize(f, c(thetatilde1, x), maximum = TRUE)$maximum
-    lower <- uniroot(f, c(thetatilde1, m), tol = 1e-12)$root
-  }
+  lower <- reference_mp_lower(x, ct, r, alpha, epsilon, Q, thetatilde1, zalphahalf)
 
   # Obtain upper bound of CI
   f <- function(theta) {

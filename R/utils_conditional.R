@@ -12,7 +12,7 @@ theta_1_finder <- function(ct, alpha) {
   f <- function(theta) {
     cdf_tn_outer(-ct, theta, ct) - alpha / 2
   }
-  uniroot(f, c(0, ct + qnorm(1 - alpha)))$root
+  uniroot(f, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
 }
 
 #' Find tilde_1: value where min(AR(r)) > ct

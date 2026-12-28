@@ -17,7 +17,7 @@ write_default_macros <- function(output_dir) {
   dp_values <- unname(c(dp_spec$thresholds[c("neg1", "neg2", "neg3")],
                         dp_spec$thresholds[c("pos1", "pos2")]))
   mp_values <- c(mp_spec$xtilde1, mp_spec$zalphahalf, mp_spec$xtilde2,
-                 ct + r * mp_spec$ltilde1)
+                 mp_spec$peak$x)
   tuple <- function(x) paste0("(", paste(formatC(x, digits = 6, format = "f"),
                                           collapse = ","), ")")
   lines <- c(
@@ -129,15 +129,15 @@ mp_conditional_equations <- function() {
     "with $\\Acond_{\\mathrm{MP}}(-\\theta)=-\\Acond_{\\mathrm{MP}}(\\theta)$ and the shortest",
     "conditional region used at $\\theta=0$. Here $|\\cdot|_{nt}$ is nontruncated length.",
     "Let $x=|Y|$, $b_1=\\widetilde x_1$, $b_2=z_{\\alpha/2,\\mathrm{sel}}$,",
-    "$b_3=\\widetilde x_2$, and $b_4=c+r\\ell_s(\\widetilde\\theta_1)$.",
+    "$b_3=\\widetilde x_2$, and $b_4=\\max_{0<\\theta\\le\\widetilde\\theta_1}\\sup\\Acond_{\\mathrm{MP}}(\\theta;r,\\alpha,c)$.",
     "The generated five-regime hull is",
     "\\begin{equation} \\label{eq:ci_cmp}",
     "\\mathcal H^{\\mathrm{sel}}_{\\mathrm{MP}}(x)=\\begin{cases}",
     "[L_-(x),U(x)],&c<x<b_1,\\\\",
     "[0,U(x)],&b_1\\le x<b_2,\\\\",
     "(0,U(x)],&b_2\\le x<b_3,\\\\",
-    "[L_+(x),U(x)],&b_3\\le x<b_4,\\\\",
-    "[L_t(x),U(x)],&b_4\\le x,",
+    "[L_+(x),U(x)],&b_3\\le x\\le b_4,\\\\",
+    "[L_t(x),U(x)],&b_4<x,",
     "\\end{cases}",
     "\\end{equation}",
     "with $\\Icond_{\\mathrm{MP}}(Y)=\\mathcal H^{\\mathrm{sel}}_{\\mathrm{MP}}(Y)$ for $Y>c$ and",
@@ -189,8 +189,8 @@ write_mp_regime_outputs <- function(output_dir) {
   )
   conditional_rows <- data.frame(
     order = 1:5,
-    lower = c("ct", "xtilde1", "zalphahalf", "xtilde2", "ct+r*ltilde1"),
-    upper = c("xtilde1", "zalphahalf", "xtilde2", "ct+r*ltilde1", "Inf"),
+    lower = c("ct", "xtilde1", "zalphahalf", "xtilde2", "peak_x"),
+    upper = c("xtilde1", "zalphahalf", "xtilde2", "peak_x", "Inf"),
     lower_closed = c(TRUE, TRUE, FALSE, TRUE, TRUE),
     upper_closed = TRUE
   )
@@ -201,7 +201,7 @@ write_mp_regime_outputs <- function(output_dir) {
   conditional_values <- unlist(conditional[c("thetatilde1", "zalphahalf",
     "xtilde1", "xtilde2", "ltilde1")])
   values <- c(alpha = 0.05, r = 1.3, ct = qnorm(0.975), unlist(marginal),
-    conditional_values, b4 = qnorm(0.975) + 1.3 * conditional$ltilde1)
+    conditional_values, b4 = conditional$peak$x)
   write.csv(data.frame(name = names(values), value = as.numeric(values)),
     file.path(output_dir, "mp_regime_thresholds.csv"), row.names = FALSE)
 }

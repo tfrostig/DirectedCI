@@ -82,21 +82,33 @@ dp_conditional_ci <- function(y, ct = qnorm(0.975), r = 1.3,
   validate_details(details)
   if (r == 1) return(shortest_conditional_ci(y, ct, alpha, details))
   setup <- dp_conditional_ci_setup(y, ct, r, alpha)
-  if (!setup$canonical) {
-    ci <- invert_ar_hull(
-      y, function(theta) dp_conditional_ar(theta, ct, r, alpha),
-      seed_points = c(setup$theta_r, 0)
-    )
-    return(format_ci_output(ci, details))
-  }
-  ci <- tryCatch(if (y < 0) {
+  ci <- if (!setup$canonical) {
+    invert_dp_conditional_branches(y, setup)
+  } else if (y < 0) {
     solve_dp_conditional_negative(y, setup)
   } else {
     solve_dp_conditional_positive(y, setup)
-  }, error = function(e) {
-    invert_ar_hull(y, function(theta) dp_conditional_ar(theta, ct, r, alpha))
-  })
+  }
   format_ci_output(ci, details)
+}
+
+invert_dp_conditional_branches <- function(y, setup) {
+  with(setup, {
+    mp <- mp_conditional_regime_spec(ct, r, alpha)
+    standard <- shortest_conditional_ci(y, ct, alpha, details = TRUE)
+    if (y > 0) {
+      if (y > mp$zalphahalf) return(standard)
+      if (y >= thresholds[["pos1"]]) {
+        return(new_ci_details(0, standard$upper, lower_closed = y == thresholds[["pos1"]]))
+      }
+      lower <- mp_conditional_transition_root(y, mp, c(-mp$thetatilde1, 0))
+      return(new_ci_details(lower, standard$upper))
+    }
+    if (-y <= mp$zalphahalf || -y > mp$peak$x) return(standard)
+    if (y >= thresholds[["neg2"]]) return(new_ci_details(standard$lower, 0))
+    upper <- -mp_conditional_transition_root(-y, mp, c(0, mp$peak$theta))
+    new_ci_details(standard$lower, upper)
+  })
 }
 
 dp_conditional_ci_setup <- function(y, ct, r, alpha) {

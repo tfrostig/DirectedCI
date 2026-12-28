@@ -37,7 +37,7 @@ shortest_conditional_ar <- function(theta, ct = qnorm(0.975), alpha = 0.05) {
 }
 
 conditional_selection_probability <- function(theta, ct) {
-  1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
+  pnorm(-ct - theta) + pnorm(theta - ct)
 }
 
 shortest_conditional_spec <- function(ct, alpha) {
@@ -49,7 +49,7 @@ shortest_conditional_spec <- function(ct, alpha) {
 build_shortest_conditional_spec <- function(ct, alpha) {
   Q <- function(theta) conditional_selection_probability(theta, ct)
   f1 <- function(theta) {
-    pnorm(ct + theta) - pnorm(ct - theta) - (1 - alpha) * Q(theta)
+    alpha * Q(theta) - 2 * pnorm(-ct - theta)
   }
   theta1 <- uniroot(f1, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
   f2 <- function(theta) 2 * pnorm(theta - ct) - 1 - (1 - alpha) * Q(theta)
@@ -60,15 +60,15 @@ build_shortest_conditional_spec <- function(ct, alpha) {
 shortest_conditional_positive_ar <- function(theta, spec) {
   with(spec, {
     if (theta == 0) {
-      quantile <- qnorm(1 - alpha / 2 * Q(0))
+      quantile <- -qnorm(alpha / 2 * Q(0))
       return(c(-quantile, -ct, ct, quantile))
     }
     if (theta < theta1) {
-      quantile <- qnorm(1 - alpha / 2 * Q(theta))
+      quantile <- -qnorm(alpha / 2 * Q(theta))
       return(c(theta - quantile, -ct, ct, theta + quantile))
     }
     if (theta < theta2) {
-      upper <- theta + qnorm(pnorm(ct - theta) + (1 - alpha) * Q(theta))
+      upper <- theta - qnorm(alpha * Q(theta) - pnorm(-ct - theta))
       return(c(NA_real_, NA_real_, ct, upper))
     }
     quantile <- qnorm(0.5 * (1 + (1 - alpha) * Q(theta)))
@@ -137,10 +137,10 @@ shortest_conditional_ci_spec <- function(ct, alpha) {
 build_shortest_conditional_ci_spec <- function(ct, alpha) {
   spec <- shortest_conditional_spec(ct, alpha)
   with(spec, {
-    x1 <- theta1 + qnorm(pnorm(ct - theta1) + (1 - alpha) * Q(theta1))
+    x1 <- ct + 2 * theta1
     x2 <- 2 * theta2 - ct
     objective <- function(theta) {
-      argument <- pnorm(ct - theta) + (1 - alpha) * Q(theta)
+      argument <- alpha * Q(theta) - pnorm(-ct - theta)
       argument <- pmin(pmax(argument, .Machine$double.eps), 1 - .Machine$double.eps)
       denominator <- dnorm(qnorm(argument))
       if (!is.finite(denominator) || denominator <= .Machine$double.eps) return(Inf)
@@ -148,18 +148,19 @@ build_shortest_conditional_ci_spec <- function(ct, alpha) {
         (1 - alpha) * (-dnorm(ct + theta) + dnorm(ct - theta))) / denominator
     }
     R <- safe_uniroot(objective, theta1, theta2)
-    c(spec, list(x1 = x1, x2 = x2, R = R))
+    c(spec, list(x1 = x1, x2 = x2, R = R, z0 = -qnorm(alpha / 2 * Q(0))))
   })
 }
 
 shortest_conditional_lower <- function(y, spec) {
   with(spec, {
+    if (y == z0) return(0)
     if (y < x1) {
-      objective <- function(theta) 2 * (1 - pnorm(y - theta)) - alpha * Q(theta)
+      objective <- function(theta) 2 * pnorm(theta - y) - alpha * Q(theta)
       return(safe_uniroot(objective, -theta1 - 0.1, theta1))
     }
     if (y < x2) {
-      objective <- function(theta) pnorm(y - theta) - pnorm(ct - theta) - (1 - alpha) * Q(theta)
+      objective <- function(theta) alpha * Q(theta) - pnorm(-ct - theta) - pnorm(theta - y)
       return(safe_uniroot(objective, R, theta2))
     }
     objective <- function(theta) 2 * pnorm(y - theta) - 1 - (1 - alpha) * Q(theta)

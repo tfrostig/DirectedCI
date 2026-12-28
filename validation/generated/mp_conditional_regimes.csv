@@ -2,5 +2,5 @@
 1,"ct","xtilde1",TRUE,TRUE
 2,"xtilde1","zalphahalf",TRUE,TRUE
 3,"zalphahalf","xtilde2",FALSE,TRUE
-4,"xtilde2","ct+r*ltilde1",TRUE,TRUE
-5,"ct+r*ltilde1","Inf",TRUE,TRUE
+4,"xtilde2","peak_x",TRUE,TRUE
+5,"peak_x","Inf",TRUE,TRUE

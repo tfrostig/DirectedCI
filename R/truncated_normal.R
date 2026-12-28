@@ -40,13 +40,12 @@ cdf_tn_outer <- function(y, mu, b, sigma = 1, a = -b) {
 #'
 #' @export
 quantile_tn_outer <- function(p, mu, b) {
-  W <- pnorm(b - mu) - pnorm(-b - mu)
-  qc <- 1 - W
+  qc <- conditional_selection_probability(mu, b)
   if (p == 1) {
     return(Inf)
   }
   if (p > cdf_tn_outer(b, mu, b)) {
-    return(qnorm(p * qc + 1 - qc) + mu)
+    return(mu - qnorm((1 - p) * qc))
   } else {
     return(qnorm(p * qc) + mu)
   }

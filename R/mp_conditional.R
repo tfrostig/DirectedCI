@@ -119,50 +119,76 @@ mp_conditional_regime_spec <- function(ct, r, alpha) {
   })
 }
 
+mp_transition_peak <- function(ct, r, alpha, theta_tilde) {
+  boundary <- function(theta) {
+    Q <- conditional_selection_probability(theta, ct)
+    radius <- -qnorm(alpha * Q / 2)
+    span <- 2 * ct + 2 * r * (radius - ct)
+    outside <- function(x) {
+      (pnorm(theta - x) + pnorm(x - theta - span)) / Q - alpha
+    }
+    left <- theta + radius
+    right <- span - ct
+    if (right <= left || outside(right) <= 0) return(right)
+    uniroot(outside, c(left, right), tol = 1e-13)$root
+  }
+  peak <- optimize(boundary, c(0, theta_tilde), maximum = TRUE, tol = 1e-12)
+  points <- c(0, peak$maximum, theta_tilde)
+  heights <- vapply(points, boundary, numeric(1))
+  best <- which.max(heights)
+  list(theta = points[best], x = heights[best])
+}
+
 build_mp_conditional_regime_spec <- function(ct, r, alpha) {
-  Q <- function(theta) 1 - pnorm(ct + theta) + 1 - pnorm(ct - theta)
-  f1 <- function(theta) (pnorm(ct + theta) - pnorm(ct - theta)) - (1 - alpha) * Q(theta)
-  theta1 <- uniroot(f1, c(0, ct + qnorm(1 - alpha)), tol = 1e-12)$root
-  f2 <- function(theta) {
-    pnorm(ct + r * shortest_conditional_ar(theta, ct, alpha)$length - theta) -
-      pnorm(ct - theta) - (1 - alpha) * Q(theta)
-  }
-  thetatilde1 <- uniroot(f2, c(0, theta1), tol = 1e-12)$root
-  zalphahalf <- qnorm(1 - 0.5 * alpha * Q(0))
-  lzero <- shortest_conditional_ar(0, ct, alpha)$length
+  Q <- function(theta) conditional_selection_probability(theta, ct)
+  theta1 <- shortest_conditional_spec(ct, alpha)$theta1
+  thetatilde1 <- find_tilde_1(ct, r, alpha)
+  zalphahalf <- -qnorm(0.5 * alpha * Q(0))
+  lzero <- 2 * (zalphahalf - ct)
   f3 <- function(x) {
-    1 - pnorm(x) + 1 - pnorm(2 * ct + r * lzero - x) - 2 * alpha * (1 - pnorm(ct))
+    (pnorm(-x) + pnorm(x - 2 * ct - r * lzero)) / Q(0) - alpha
   }
-  xtilde1 <- uniroot(f3, c(ct, zalphahalf), tol = 1e-12)$root
-  xtilde2 <- uniroot(f3,
-    c(zalphahalf, ct + r * 2 * qnorm(1 - alpha / 2)), tol = 1e-12)$root
+  xtilde1 <- uniroot(f3, c(ct, zalphahalf), tol = 1e-13)$root
+  xtilde2 <- 2 * ct + r * lzero - xtilde1
   ltilde1 <- shortest_conditional_ar(thetatilde1, ct, alpha)$length
+  peak <- mp_transition_peak(ct, r, alpha, thetatilde1)
   list(ct = ct, r = r, alpha = alpha, Q = Q, theta1 = theta1,
-       thetatilde1 = thetatilde1, zalphahalf = zalphahalf,
+       thetatilde1 = thetatilde1, zalphahalf = zalphahalf, peak = peak,
        xtilde1 = xtilde1, xtilde2 = xtilde2, ltilde1 = ltilde1)
 }
 
-mp_conditional_transition_root <- function(x, spec, interval, which) {
+mp_conditional_transition_root <- function(x, spec, interval) {
   with(spec, {
     objective <- function(theta) {
-      1 - pnorm(x - theta) +
-        1 - pnorm(theta - x + 2 * ct + r * shortest_conditional_ar(theta, ct, alpha)$length) -
-        alpha * Q(theta)
+      prob <- Q(theta)
+      length <- 2 * (-qnorm(alpha * prob / 2) - ct)
+      (pnorm(theta - x) + pnorm(x - theta - 2 * ct - r * length)) / prob - alpha
     }
-    roots <- find_roots_on_interval(objective, interval)
-    if (which == "first") roots[1] else tail(roots, 1)
+    values <- vapply(interval, objective, numeric(1))
+    if (all(values > 0)) {
+      inner <- if (interval[1] < 0) 1L else 2L
+      minimum <- optimize(objective, interval, tol = 1e-12)
+      if (minimum$objective < values[inner]) {
+        interval[inner] <- minimum$minimum
+        values[inner] <- minimum$objective
+      }
+    }
+    if (prod(values) > 0 && min(abs(values)) < 1e-13) {
+      return(interval[which.min(abs(values))])
+    }
+    uniroot(objective, interval, tol = 1e-13)$root
   })
 }
 
 mp_conditional_tail_lower <- function(x, spec) {
   with(spec, {
     objective <- function(theta) {
-      pnorm(x - theta) -
-        pnorm(x - r * shortest_conditional_ar(theta, ct, alpha)$length - theta) -
-        (1 - alpha) * Q(theta)
+      width <- r * shortest_conditional_ar(theta, ct, alpha)$length
+      (pnorm(theta + width - x) - pnorm(theta - x)) / Q(theta) - (1 - alpha)
     }
-    maximum <- optimize(objective, c(thetatilde1, x), maximum = TRUE)$maximum
-    find_first_root(objective, c(thetatilde1, maximum))
+    standard <- shortest_conditional_ci_spec(ct, alpha)
+    right <- shortest_conditional_lower(x, standard)
+    uniroot(objective, c(thetatilde1, right), tol = 1e-12)$root
   })
 }
 
@@ -170,14 +196,14 @@ mp_conditional_lower <- function(x, spec) {
   with(spec, {
     if (x < xtilde1) {
       value <- mp_conditional_transition_root(x, spec,
-        c(-thetatilde1 - 0.01, 0), "last")
+        c(-thetatilde1, 0))
       return(list(value = value, closed = TRUE))
     }
     if (x < zalphahalf) return(list(value = 0, closed = TRUE))
     if (x < xtilde2) return(list(value = 0, closed = FALSE))
-    if (x < ct + r * ltilde1) {
+    if (x <= peak$x) {
       value <- mp_conditional_transition_root(x, spec,
-        c(0, thetatilde1), "first")
+        c(0, peak$theta))
       return(list(value = value, closed = TRUE))
     }
     list(value = mp_conditional_tail_lower(x, spec), closed = TRUE)
@@ -187,11 +213,11 @@ mp_conditional_lower <- function(x, spec) {
 mp_conditional_upper <- function(x, spec) {
   with(spec, {
     objective <- function(theta) {
-    pnorm(x + r * shortest_conditional_ar(theta, ct, alpha)$length - theta) -
-      pnorm(x - theta) - (1 - alpha) * Q(theta)
+      width <- r * shortest_conditional_ar(theta, ct, alpha)$length
+      (pnorm(theta - x) - pnorm(theta - x - width)) / Q(theta) - (1 - alpha)
     }
-    maximum <- optimize(objective,
-      c(x, x + r * 2 * qnorm(1 - alpha / 2)), maximum = TRUE)$maximum
-    find_last_root(objective, c(0, maximum))
+    standard <- shortest_conditional_ci_spec(ct, alpha)
+    right <- shortest_conditional_upper(x, standard)
+    uniroot(objective, c(0, right), tol = 1e-12)$root
   })
 }

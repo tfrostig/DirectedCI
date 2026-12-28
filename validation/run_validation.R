@@ -89,10 +89,12 @@ conditional_dp_regime_rows <- function(grid) {
       dense_y <- c(seq(-8, -ct - 0.01, length.out = 9),
                    seq(ct + 0.01, 8, length.out = 9))
       ys <- unique(c(boundary_y[abs(boundary_y) > ct], dense_y))
+      ar <- function(theta) dp_conditional_ar(theta, ct, r, alpha)
+      seeds <- c(spec$theta_r, 0)
+      minimum <- optimize(function(t) min(ar(t)$ar, na.rm = TRUE), seeds, tol = 1e-10)
+      seeds <- c(seeds, minimum$minimum, DirectedCI:::shortest_conditional_spec(ct, alpha)$theta1)
       for (y in ys) {
-        ar <- function(theta) dp_conditional_ar(theta, ct, r, alpha)
-        ref <- invert_ar_independently(y, ar, size = 1201,
-                                       seed_points = c(spec$theta_r, 0))
+        ref <- invert_ar_independently(y, ar, size = 1201, seed_points = seeds)
         ci <- dp_conditional_ci(y, ct, r, alpha, details = TRUE)
         zero_member <- ar_accepts(ar(0)$ar, y)
         topology <- (ci$lower != 0 ||
