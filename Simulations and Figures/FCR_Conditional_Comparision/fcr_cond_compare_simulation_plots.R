@@ -145,6 +145,8 @@ appendix <- function(p_val) {
     mutate(side = ifelse(metric %in% c("WSD", "SSD"), sign(snr), 0))
   ggplot(d, aes(x = snr, y = value, color = type,
                 fill = type, linetype = setting, group = interaction(type, setting, side))) +
+    geom_hline(data = distinct(filter(d, metric %in% c("FCR", "mFCR")), metric_label),
+               aes(yintercept = 0.05), color = "grey45", linetype = "dotted") +
     geom_ribbon(aes(ymin = value - 1.96 * value_se,
                     ymax = value + 1.96 * value_se), alpha = 0.15,
                 color = NA, show.legend = FALSE) +

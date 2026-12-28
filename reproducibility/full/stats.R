@@ -1,0 +1,20 @@
+x <- read.csv("selection.csv")
+y <- read.csv("methods.csv")
+s <- subset(x,rho==.7)
+b <- subset(s,setting=="BY Adjusted")
+cnd <- subset(s,setting=="Conditional")
+stopifnot(all(b$type==cnd$type),all(b$selected==cnd$selected))
+for(m in c("Length","WSD","SSD","min_effect")) {
+  cat(m,"BY minus Cond\n")
+  delta <- b[[m]]-cnd[[m]]
+  print(table(b$type,sign(delta),sign(b$snr)))
+}
+print(subset(b, FCR>.05, select=c(p,pi_1,type,snr,FCR,FCR_se)))
+print(aggregate(cbind(FCR,mFCR)~p+setting+type,s,max))
+print(aggregate(cbind(FCR,mFCR)~rho+setting,x,max))
+print(subset(b, pi_1%in%c(.05,.5)&p==20&snr==3,select=c(type,pi_1,min_effect)))
+print(subset(cnd,pi_1%in%c(.05,.5)&p==20&snr==3,select=c(type,pi_1,min_effect)))
+print(max(subset(b,p==20 & pi_1%in%c(.05,.5))$mFCR))
+print(aggregate(cbind(WSD,SSD,Length,min_effect)~setting+type+sign(Mus),y,mean))
+print(subset(s,snr==0 & p==20 & pi_1==.2,select=c(type,setting,mFCR,mFCR_se,FCR,FCR_se)))
+print(subset(b,Length<=cnd$Length,select=c(p,pi_1,type,snr,Length)))

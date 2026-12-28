@@ -1,8 +1,11 @@
+if (!exists("FIGURE_MODE") || FIGURE_MODE != "fast") {
+  stop("For full simulations run Rscript reproducibility/run_reproduction.R slow all from the project root.")
+}
 library(DirectedCI)
 library(dplyr)
 source("../_shared/interval_metrics.R", local = TRUE)
 fast <- exists("FIGURE_MODE") && FIGURE_MODE == "fast"
-n_iter <- if (fast) 50 else 1000
+n_iter <- 50L
 mu_grid <- if (fast) seq(-3, 3, 0.5) else seq(-4, 4, 0.05)
 ct <- 1.96
 alpha <- 0.05

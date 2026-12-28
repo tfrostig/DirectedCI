@@ -32,3 +32,9 @@ misc/
 tmp/
 DirectedCI_*.tar.gz
 validation/generated/reproduction_results_*.csv
+
+# Rebuilt locally during the full simulation
+reproducibility/full/build/
+reproducibility/full/knots*.rds
+reproducibility/full/table*.rds
+reproducibility/full/direct_check.csv

@@ -6,13 +6,13 @@
 "Simulations and Figures/Explanatory/diff_comparison_dp_vs_quantile.pdf",1,"576 x 432 pts",92,FALSE
 "Simulations and Figures/Explanatory/equivariant_vs_non_equivariant.pdf",1,"432 x 360 pts",38,FALSE
 "Simulations and Figures/Explanatory/explained_ci.pdf",1,"432 x 288 pts",18,FALSE
-"Simulations and Figures/Explanatory/fcr_cond_compare_len_min_effect.pdf",1,"792 x 504 pts",151,FALSE
+"Simulations and Figures/Explanatory/fcr_cond_compare_len_min_effect.pdf",1,"792 x 504 pts",147,FALSE
 "Simulations and Figures/Explanatory/one_sided_selection.pdf",1,"864 x 432 pts",71,FALSE
-"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m20.pdf",1,"1008 x 792 pts",264,FALSE
-"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m50.pdf",1,"1008 x 792 pts",264,FALSE
-"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined.pdf",1,"1152 x 792 pts",247,FALSE
-"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_error.pdf",1,"792 x 504 pts",131,FALSE
-"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_power.pdf",1,"792 x 504 pts",172,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m20.pdf",1,"1008 x 792 pts",260,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined_appendix_m50.pdf",1,"1008 x 792 pts",268,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_combined.pdf",1,"1152 x 792 pts",243,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_error.pdf",1,"792 x 504 pts",135,FALSE
+"Simulations and Figures/FCR_Conditional_Comparision/fcr_cond_compare_power.pdf",1,"792 x 504 pts",168,FALSE
 "Simulations and Figures/Method_Comparison_Over_Theta/Rplots.pdf",1,"504 x 504 pts",1,FALSE
 "Simulations and Figures/Method_Comparison_Over_Theta/simulation_summary_result.pdf",1,"1152 x 576 pts",236,FALSE
 "Simulations and Figures/Real Examples/GWAS/gwas_example.pdf",1,"792 x 504 pts",239,FALSE
@@ -26,9 +26,9 @@
 "validation/generated/manuscript_assets/diff_comparison_dp_vs_quantile.pdf",1,"576 x 432 pts",92,FALSE
 "validation/generated/manuscript_assets/equivariant_vs_non_equivariant.pdf",1,"432 x 360 pts",38,FALSE
 "validation/generated/manuscript_assets/explained_ci.pdf",1,"432 x 288 pts",18,FALSE
-"validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m20.pdf",1,"1008 x 792 pts",264,FALSE
-"validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m50.pdf",1,"1008 x 792 pts",264,FALSE
-"validation/generated/manuscript_assets/fcr_cond_compare_combined.pdf",1,"1152 x 792 pts",247,FALSE
+"validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m20.pdf",1,"1008 x 792 pts",260,FALSE
+"validation/generated/manuscript_assets/fcr_cond_compare_combined_appendix_m50.pdf",1,"1008 x 792 pts",268,FALSE
+"validation/generated/manuscript_assets/fcr_cond_compare_combined.pdf",1,"1152 x 792 pts",243,FALSE
 "validation/generated/manuscript_assets/gwas_example.pdf",1,"792 x 504 pts",239,FALSE
 "validation/generated/manuscript_assets/manson_by_adjusted.pdf",1,"864 x 576 pts",451,FALSE
 "validation/generated/manuscript_assets/manson_fcr_and_conditional.pdf",1,"792 x 432 pts",146,FALSE

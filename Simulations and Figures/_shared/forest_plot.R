@@ -30,12 +30,6 @@ compute_two_facet_long <- function(estimates, ses, labels, m, alpha = 0.05,
   do.call(rbind, lapply(c("Standard", "MP", "DP+"), both))
 }
 
-open_marks <- function(side, dodge) {
-  ggplot2::geom_point(ggplot2::aes(x = .data[[side]], group = family),
-                      position = dodge, na.rm = TRUE, show.legend = FALSE,
-                      shape = 21, fill = "white", size = 2, stroke = 0.8)
-}
-
 #' Render the two-facet forest plot.
 #'
 #' @param df Long-format data with columns from compute_two_facet_long().
@@ -61,8 +55,6 @@ forest_two_facet <- function(df, dp_label,
                         ordered = TRUE)
   levels(df$setting) <- c("A    BY adjusted", "B    Conditional")
   stopifnot(!anyNA(df$family), all(is.finite(df$xmin)), all(is.finite(df$xmax)))
-  df$open_left <- ifelse(df$lower_closed, NA_real_, df$xmin)
-  df$open_right <- ifelse(df$upper_closed, NA_real_, df$xmax)
   dodge <- ggplot2::position_dodge(width = 0.7, orientation = "y")
 
   draw_forest(df, family_colors, family_levels, dodge, ref_line, x_label, x_trans, x_breaks)
@@ -77,7 +69,6 @@ draw_forest <- function(df, family_colors, family_levels, dodge, ref_line, x_lab
     ggplot2::geom_point(position = dodge,
                          mapping = ggplot2::aes(shape = family), size = 2.2) +
     ggplot2::scale_shape_manual(name = "Method", values = c(15, 17, 18)) +
-    open_marks("open_left", dodge) + open_marks("open_right", dodge) +
     ggplot2::facet_grid(. ~ setting) +
     ggplot2::scale_color_manual(name = "Method", values = family_colors,
                                   breaks = family_levels) +

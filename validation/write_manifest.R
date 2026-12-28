@@ -34,7 +34,8 @@ write_run_manifest <- function(output_dir, checksums) {
     paste("git_sha:", git_value("rev-parse HEAD")),
     paste("git_status_dirty:", has_source_changes()),
     paste("renv_lock_sha256:", checksums$sha256[checksums$file == "renv.lock"]),
-    "seeds: method=12345; fcr=20260722",
+    "seeds: 20261228 + design index (1-168 selection, 169-329 single effect)",
+    "replicates_per_setting: 2000000",
     "validation_grid: theta=-8:8 by 0.5; r=1,1.1,1.3,1.5,2; alpha=.01,.025,.05,.10; ct=qnorm(.95),qnorm(.975),3",
     paste("output_count:", nrow(checksums)),
     "session_info:", ifelse(nzchar(session), paste0("  ", session), "")

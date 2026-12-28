@@ -104,8 +104,6 @@ p <- ggplot(ci_long, aes(x = rank_adj, color = method_label, linetype = method_l
   geom_segment(aes(xend = rank_adj, y = lower, yend = upper), linewidth = 0.9) +
   geom_point(data = filter(ci_long, method_label == "Uncorrected Standard"),
              aes(y = y), color = "#d7191c", shape = 15, size = 3) +
-  geom_point(data = filter(ci_long, method_label == "BY DP-", open_upper),
-             aes(y = upper), shape = 21, fill = "white", size = 2, show.legend = FALSE) +
   scale_color_manual(values = method_palette, name = "CI Method") +
   scale_linetype_manual(values = method_lt, name = "CI Method") +
   scale_x_continuous(breaks = endpoint_names$rank, labels = endpoint_names$name) +

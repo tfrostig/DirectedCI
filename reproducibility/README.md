@@ -59,7 +59,7 @@ Rscript validation/run_validation.R
 
 The plot command regenerates the 16 paper figures from the checked-in simulation results, recomputes all applications and writes their CSVs next to the corresponding scripts. The numerical validation command also refreshes the copies under `validation/generated/manuscript_assets`. The legacy equation registry uses the earlier manuscript snapshot in `context`. For the current figure list use [the figure map](figures.md). The older notebooks, `_legacy` scripts and `simulation_result_100.csv` are historical only.
 
-For a complete simulation run use the following commands. This replaces cached results. The default worker count is four, with serial execution on Windows. Set DIRECTEDCI_CORES to change it. The FCR simulation preserves eight random streams regardless of the worker count. Exact draws can depend on the numerical libraries used for the multivariate normal decomposition.
+For a complete simulation run use the following commands. This replaces cached results. The default worker count is four, with serial execution on Windows. Set DIRECTEDCI_CORES to change it. Each of the 168 selection settings and 161 single-effect settings uses 2,000,000 replicates. Each setting has its own seed, independent of the number of workers. Full simulation requires Rcpp and a C++ compiler. See [the simulation notes](full/README.md).
 
 ```sh
 Rscript reproducibility/run_reproduction.R slow all

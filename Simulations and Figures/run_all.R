@@ -47,6 +47,10 @@ should_run <- function(script_stage, requested) {
   if (requested == "plot") return(script_stage %in% c("plot", "both"))
   FALSE
 }
+if (FIGURE_MODE=="slow" && STAGE %in% c("all","sim")) {
+  source("reproducibility/full/production.R",chdir=TRUE,local=new.env())
+  scripts <- Filter(function(s) !s$file %in% c("fcr_simulation.R","method_summary_data.R"),scripts)
+}
 to_run <- Filter(function(s) should_run(s$stage, STAGE), scripts)
 
 base_dir <- "Simulations and Figures"

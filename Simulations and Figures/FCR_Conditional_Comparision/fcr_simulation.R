@@ -1,6 +1,9 @@
+if (!exists("FIGURE_MODE") || FIGURE_MODE != "fast") {
+  stop("For full simulations run Rscript reproducibility/run_reproduction.R slow all from the project root.")
+}
 library(DirectedCI)
 source("../_shared/interval_metrics.R", local = TRUE)
-n_iter <- if (exists("FIGURE_MODE") && FIGURE_MODE == "fast") 50L else 1000L
+n_iter <- 50L
 alpha <- 0.05
 params <- tidyr::expand_grid(
   p = c(20, 50), pi_1 = c(0.05, 0.1, 0.2, 0.5), rho = c(-0.7, 0, 0.7),

@@ -1,19 +1,17 @@
 "folder","file","stage","status","elapsed_s"
-"Explanatory","01_explained_ci.R","both","ok",0.6
-"Explanatory","02_ar_ci_all.R","both","ok",5.6
+"Explanatory","01_explained_ci.R","both","ok",0.5
+"Explanatory","02_ar_ci_all.R","both","ok",3.1
 "Explanatory","03_determining_r_l.R","both","ok",0.2
 "Explanatory","04_equivariant_vs_non_equivariant.R","both","ok",0.2
 "Explanatory","05_diff_dp_vs_quantile.R","both","ok",0.3
 "Explanatory","07_one_sided_selection.R","both","ok",0.3
-"Method_Comparison_Over_Theta","method_summary_data.R","sim","ok",5
-"Method_Comparison_Over_Theta","method_summary_plot.R","plot","ok",0.2
-"BY_vs_Conditional_Envelope","by_vs_conditional_data.R","sim","ok",0
-"BY_vs_Conditional_Envelope","by_vs_conditional_plot.R","plot","ok",0.1
-"FCR_Conditional_Comparision","fcr_simulation.R","sim","ok",62.5
+"Method_Comparison_Over_Theta","method_summary_plot.R","plot","ok",0.3
+"BY_vs_Conditional_Envelope","by_vs_conditional_data.R","sim","ok",0.6
+"BY_vs_Conditional_Envelope","by_vs_conditional_plot.R","plot","ok",0.2
 "FCR_Conditional_Comparision","fcr_cond_compare_simulation_plots.R","plot","ok",1.4
 "Explanatory","06_fcr_cond_len_min_effect.R","plot","ok",0.2
 "Real Examples/Manson","01_by_adjusted.R","both","ok",0.1
 "Real Examples/Manson","02_fcr_and_conditional.R","both","ok",0.2
-"Real Examples/SURPASS","surpass.R","both","ok",0.2
-"Real Examples/SURPASS","surpass_diff.R","both","ok",0.2
-"Real Examples/GWAS","gwas.R","both","ok",3.6
+"Real Examples/SURPASS","surpass.R","both","ok",0.1
+"Real Examples/SURPASS","surpass_diff.R","both","ok",0.1
+"Real Examples/GWAS","gwas.R","both","ok",0.3

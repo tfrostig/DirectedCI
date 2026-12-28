@@ -66,20 +66,19 @@ check_simulations <- function() {
   x <- read.csv(file.path(base, "FCR_Conditional_Comparision/simulation_result.csv"))
   y <- readRDS(file.path(base, "Method_Comparison_Over_Theta/method_summary_results.rds"))
   z <- readRDS(file.path(base, "BY_vs_Conditional_Envelope/by_vs_conditional_cis.rds"))
-  stopifnot(nrow(x) == 1008, nrow(y$replicates) == 966000, nrow(z) == 7272,
-            all(is.finite(z$lower)), all(is.finite(z$upper)),
-            all(x$SSD <= x$WSD, na.rm = TRUE), all(is.na(x$WSD[x$snr == 0])),
-            all(is.finite(x$mFCR_se)), all(is.finite(x$FCR_se)))
-  reference <- subset(x, p == 20 & pi_1 == .05 & rho == .7 & snr == 0 & type == "DP+")
-  expected <- ifelse(reference$setting == "Conditional", 46, 138)
-  stopifnot(nrow(reference) == 2, all(abs(reference$mFCR * 1017 - expected) < 1e-6))
-  d <- y$replicates
-  stopifnot(all(is.na(d$SSD[d$Mus == 0])), all(is.na(d$WSD[d$Mus == 0])),
-            all(interval_scores(d, d$Mus)$miss == d$missed))
-  d <- subset(d, Mus != 0)
-  scores <- interval_scores(d, d$Mus)
-  stopifnot(all(scores$miss == d$missed), all(scores$strict == d$SSD),
-            all(scores$weak == d$WSD), all(scores$minimum == d$minimal_effect))
+  stopifnot(nrow(x)==1008, nrow(y$results)==966, nrow(z)==7272,
+            nrow(y$summary)==3852, all(is.finite(z$lower)), all(is.finite(z$upper)),
+            !anyDuplicated(x[c("type","setting","snr","pi_1","rho","p")]),
+            !anyDuplicated(y$results[c("type","setting","Mus")]))
+  for (d in list(x,y$results)) {
+    stopifnot(all(d$runs==2000000),all(d$SSD<=d$WSD,na.rm=TRUE),
+              all(is.na(d$WSD)==(d$with_signal==0)),all(is.na(d$SSD)==(d$with_signal==0)),
+              all(is.finite(d$mFCR_se)),all(is.finite(d$FCR_se)),
+              all(abs(d$mFCR-d$misses/d$selected)<1e-12),
+              all(d$misses<=d$selected),all(d$nonempty<=d$runs))
+  }
+  stopifnot(all(x$with_signal[x$snr==0]==0),all(y$results$selected==2000000),
+            all(y$results$with_signal[y$results$Mus==0]==0))
 }
 
 check_aggregation()
