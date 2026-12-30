@@ -25,7 +25,7 @@ Modified Pratt CI and AR for unconditional inference.
 Modified Pratt Marginal Acceptance Region
 
 Computes the Modified Pratt acceptance region for testing a normal mean.
-The AR length is inflated by factor r in the non-preferred direction.
+For nonzero theta the AR length is multiplied by r.
 }
 \examples{
 mp_marginal_ar(theta = 0, r = 1.3, alpha = 0.05)

@@ -17,7 +17,7 @@ mp_conditional_ar(theta, ct = qnorm(0.975), r = 1.3, alpha = 0.05)
 }
 \value{
 List with components:
-  \item{ar}{Numeric vector of length 4: c(ll, ul, lr, ur).}
+  \item{ar}{Numeric vector of length 4: c(ll, ul, lr, ur). Absent tails have two NA entries.}
   \item{length}{Numeric. Total length of the acceptance region.}
 }
 \description{
@@ -26,7 +26,7 @@ Modified Pratt CI and AR for conditional inference.
 Modified Pratt Conditional Acceptance Region
 
 Computes the Modified Pratt acceptance region for testing a normal mean
-conditional on significance. The AR is inflated symmetrically around theta.
+conditional on significance. Reflection of theta exchanges the two tails.
 }
 \examples{
 mp_conditional_ar(theta = 0, ct = qnorm(0.975), r = 1.3, alpha = 0.05)

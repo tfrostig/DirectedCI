@@ -5,7 +5,7 @@
 #' Modified Pratt Marginal Acceptance Region
 #'
 #' Computes the Modified Pratt acceptance region for testing a normal mean.
-#' The AR length is inflated by factor r in the non-preferred direction.
+#' For nonzero theta the AR length is multiplied by r.
 #'
 #' @param theta Numeric. Parameter value (on Z-scale).
 #' @param r Numeric >= 1. Inflation factor for AR length. Default 1.3.
@@ -25,45 +25,19 @@ mp_marginal_ar <- function(theta, r = 1.3, alpha = 0.05) {
   validate_theta(theta)
   validate_r_marginal(r)
   validate_alpha(alpha)
-  if (r == 1) return(shortest_marginal_ar(theta, alpha))
-  f <- function(beta) {
-    qnorm(1 - (alpha - beta)) - qnorm(beta) - r * (2 * qnorm(1 - alpha / 2))
-  }
+  if (r == 1 || theta == 0) return(shortest_marginal_ar(theta, alpha))
 
-  eps <- .Machine$double.eps
-
-  if (theta < 0) {
-    beta_star <- uniroot(
-      f,
-      c(eps, alpha / 2 - eps),
-      tol = eps
-    )$root
-    lower <- theta + qnorm(beta_star)
-    upper <- theta + qnorm(1 - (alpha - beta_star))
-  } else if (theta == 0) {
-    lower <- theta + qnorm(alpha / 2)
-    upper <- theta - qnorm(alpha / 2)
-  } else {
-    beta_left <- uniroot(
-      f,
-      c(eps, alpha / 2 - eps),
-      tol = eps
-    )$root
-    beta_star <- alpha - beta_left
-    lower <- theta + qnorm(beta_star)
-    upper <- theta + qnorm(1 - (alpha - beta_star))
-  }
-
-  list(
-    ar = c(NA_real_, NA_real_, lower, upper),
-    length = upper - lower
-  )
+  spec <- mp_marginal_regime_spec(r, alpha)
+  offsets <- c(-spec$z_short, spec$z_long)
+  if (theta < 0) offsets <- -rev(offsets)
+  bounds <- theta + offsets
+  list(ar = c(NA_real_, NA_real_, bounds), length = diff(bounds))
 }
 
 #' Modified Pratt Marginal Confidence Interval
 #'
 #' Computes the Modified Pratt confidence interval for a normal mean.
-#' Prefers positive direction by default. The CI truncates at 0 for
+#' The CI is symmetric under sign reversal and truncates at 0 for
 #' certain y values to give more power to determine the sign.
 #'
 #' @references
@@ -92,6 +66,7 @@ mp_marginal_ci <- function(y, r = 1.3, alpha = 0.05, epsilon = 0,
   validate_alpha(alpha)
   validate_epsilon_offset(epsilon)
   validate_details(details)
+  if (r == 1) return(shortest_marginal_ci(y, alpha, details))
   ci <- evaluate_mp_marginal(abs(y), mp_marginal_regime_spec(r, alpha))
   if (y < 0) ci <- reflect_ci_details(ci)
   format_ci_output(ci, details, endpoint_offset = epsilon)
@@ -102,7 +77,7 @@ mp_marginal_regime_spec <- function(r, alpha) {
   list(
     z_short = qnorm(1 - alpha + tail_epsilon),
     z_alpha = qnorm(1 - alpha / 2),
-    z_long = qnorm(1 - tail_epsilon)
+    z_long = qnorm(tail_epsilon, lower.tail = FALSE)
   )
 }
 

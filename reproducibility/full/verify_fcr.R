@@ -3,7 +3,9 @@ verify <- function(i) {
   b <- params[i,]
   stopifnot(b$p==20,b$rho==.7,b$snr%in%c(0,3))
   k <- round(b$p*b$pi_1)
-  signal <- mp_conditional_ar(3,ct=b$ct,r=1.3)$ar[1:2]
+  ar <- mp_conditional_ar(3,ct=b$ct,r=1.3)$ar
+  signal <- ar[is.finite(ar)]
+  stopifnot(length(signal)==2L, signal[1]>=b$ct, signal[2]>signal[1])
   z <- mp_conditional_ar(0,ct=b$ct,r=1.3)$ar[4]
   dp <- sapply(1:20,function(j) dp_marginal_ar(0,1.3,alpha=.05*(j/20))$ar[3:4])
   standard <- qnorm(1-.025*((1:20)/20))

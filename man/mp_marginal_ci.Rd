@@ -22,7 +22,7 @@ Numeric bounds, or a topology-aware list when `details = TRUE`.
 }
 \description{
 Computes the Modified Pratt confidence interval for a normal mean.
-Prefers positive direction by default. The CI truncates at 0 for
+The CI is symmetric under sign reversal and truncates at 0 for
 certain y values to give more power to determine the sign.
 }
 \examples{

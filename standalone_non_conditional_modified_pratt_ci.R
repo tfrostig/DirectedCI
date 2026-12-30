@@ -37,16 +37,15 @@ ci_sym_nc <- function(y, r, alpha = 0.05, epsilon = 0) {
     stop("Expansion factor r must be >= 1")
   }
 
-  # Length function for given beta
-  len <- function(beta) qnorm(1 - (alpha - beta)) - qnorm(beta)
-
-  # Find beta that achieves desired length expansion
-  find_beta <- function(beta) len(beta) - r * 2 * qnorm(1 - alpha / 2)
-  beta <- uniroot(find_beta, c(alpha / 2, alpha), tol = .Machine$double.eps)$root
-
-  # Compute the two quantile values
-  z_long  <- qnorm(1 - (alpha - beta))  # Longer tail
-  z_short <- qnorm(1 - beta)            # Shorter tail
+  z <- qnorm(1 - alpha / 2)
+  if (r == 1) return(c(y - z, y + z))
+  objective <- function(log_e) {
+    qnorm(1 - alpha + exp(log_e)) - qnorm(log_e, log.p = TRUE) - 2 * r * z
+  }
+  log_e <- uniroot(objective, c(log(.Machine$double.xmin), log(alpha / 2)),
+                   tol = 1e-12)$root
+  z_long <- qnorm(log_e, log.p = TRUE, lower.tail = FALSE)
+  z_short <- qnorm(1 - alpha + exp(log_e))
 
   # Handle negative y by symmetry
   if (y < 0) {
