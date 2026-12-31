@@ -21,7 +21,7 @@ The repository supports two related uses without mixing their build paths:
 - `Simulations and Figures/` contains the canonical simulation and figure scripts used by the manuscript workflow.
 - `validation/` contains numerical, mathematical, and manuscript-to-code validation artifacts.
 
-The post-v0.3.0 development revision preserves open endpoints in the simulation scores and revises the application analyses. The files in `context/` and `papers/` are historical. Start with [`reproducibility/README.md`](reproducibility/README.md) to reproduce the manuscript analyses. The reproducibility directories are excluded from the R package tarball through `.Rbuildignore`, so package installation remains lightweight.
+[DirectedCI 0.4.0](https://github.com/tfrostig/DirectedCI/releases/tag/v0.4.0) preserves open endpoints in the simulation scores and revises the application analyses. The files in `context/` and `papers/` are historical. Start with [`reproducibility/README.md`](reproducibility/README.md) to reproduce the manuscript analyses. The reproducibility directories are excluded from the R package tarball through `.Rbuildignore`, so package installation remains lightweight.
 
 ## Installation
 
@@ -32,14 +32,14 @@ The package is currently available via GitHub. Install using `devtools` or `remo
 install.packages("devtools")
 
 # Install DirectedCI from GitHub
-devtools::install_github("tfrostig/DirectedCI")
+devtools::install_github("tfrostig/DirectedCI", ref = "v0.4.0")
 ```
 
 Or using `remotes`:
 
 ```r
 install.packages("remotes")
-remotes::install_github("tfrostig/DirectedCI")
+remotes::install_github("tfrostig/DirectedCI", ref = "v0.4.0")
 ```
 
 ## Quick Start

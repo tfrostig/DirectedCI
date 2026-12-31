@@ -46,7 +46,7 @@ The CSV files reproduce the aggregate values used by the canonical application s
 
 ## Reproduce the paper
 
-Use the full repository at the revision cited by the paper. Release v0.3.0 predates the endpoint corrections. The corrected development package is 0.3.0.9000. Restore the environment from the repository root, then install the local package and run the checks. In R, install renv if needed and run `renv::restore()`.
+Download and extract the [full DirectedCI 0.4.0 source archive](https://github.com/tfrostig/DirectedCI/archive/refs/tags/v0.4.0.zip). Release v0.3.0 predates the endpoint corrections. Restore the environment from the repository root, then install the local package and run the checks. In R, install renv if needed and run `renv::restore()`.
 
 ```sh
 R CMD INSTALL .

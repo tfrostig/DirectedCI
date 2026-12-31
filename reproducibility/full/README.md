@@ -1,6 +1,6 @@
 # Simulation notes
 
-This archive uses the interval procedures in DirectedCI 0.3.0.9000. The scripts and caches supersede the earlier 1,000-replicate analysis for Figures S3, S4, S9 and S10. The plain forest plots are included. Use this archive for exact replication.
+This archive uses the interval procedures in DirectedCI 0.4.0. The scripts and caches supersede the earlier 1,000-replicate analysis for Figures S3, S4, S9 and S10. The plain forest plots are included. Use this archive for exact replication.
 
 Run the commands in the parent README from the DirectedCI root with R 4.6, the locked environment and a C++ compiler. The plot workflow uses cached results. The full workflow rebuilds both numerical grids and both Monte Carlo studies. The two original scalar simulation entry points are reserved for the fast smoke test.
 
