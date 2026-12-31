@@ -1,5 +1,5 @@
-generated_at_utc: 2026-12-30 08:00:11 UTC
-git_sha: 1ecc444334b64b2dc2460c43874fcfa55f6e52c8
+generated_at_utc: 2026-12-31 09:46:28 UTC
+git_sha: 306a275f58318f23c89045d4c95192e8d7be0cf1
 git_status_dirty: FALSE
 renv_lock_sha256: 59a62e7c7539ae049c67077c785e9803cd1f18de8b5446e5cec74ff5c4b7e2d7
 seeds: 20261228 + design index (1-168 selection, 169-329 single effect)
